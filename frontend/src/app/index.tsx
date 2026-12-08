@@ -171,6 +171,17 @@ const handleDelete = (barang: Barang) => {
                     </Pressable>
                   </>
                 )}
+                <Pressable
+                  accessibilityLabel="Buka kamera barang"
+                  onPress={() => router.push("/camera")}
+                  style={s.topAction}
+                >
+                  <Ionicons
+                    name="camera-outline"
+                    size={22}
+                    color={colors.white}
+                  />
+                </Pressable>
                 {user && (
                   <Pressable
                     accessibilityLabel="Buka dokumen saya"
