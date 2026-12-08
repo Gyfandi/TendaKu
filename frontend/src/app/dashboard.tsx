@@ -180,6 +180,13 @@ export default function Dashboard() {
           <Ionicons name="receipt" size={18} color={colors.white} />
           <Text style={dashboardStyles.menuText}>Ringkasan</Text>
         </Pressable>
+        <Pressable
+          style={dashboardStyles.menuButton}
+          onPress={() => router.push("/camera")}
+        >
+          <Ionicons name="camera-outline" size={18} color={colors.white} />
+          <Text style={dashboardStyles.menuText}>Kamera</Text>
+        </Pressable>
       </View>
 
       <View style={styles.sectionHeader}>

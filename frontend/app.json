@@ -36,7 +36,14 @@
       "expo-secure-store",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "TendaKu membutuhkan akses kamera untuk memotret barang dan kondisinya.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
