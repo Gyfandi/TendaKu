@@ -1,59 +1,81 @@
 # TendaKu
 
-# TendaKu is an app for renting camping and outdoor gear.
+TendaKu adalah aplikasi penyewaan perlengkapan camping dan outdoor. Repository ini menggunakan struktur monorepo dengan aplikasi Expo di `frontend/` dan aset pengelolaan Supabase di `backend/`.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Struktur repository
 
-## Get started
+```text
+TendaKu/
+├── backend/
+│   └── supabase/
+│       ├── migrations/
+│       ├── policies/
+│       ├── functions/
+│       └── seed/
+├── frontend/
+│   ├── assets/
+│   ├── scripts/
+│   └── src/
+│       ├── app/          # Route Expo Router
+│       ├── features/     # Implementasi berdasarkan fitur
+│       ├── providers/    # Provider/context lintas fitur
+│       ├── shared/      # Komponen, hook, konstanta, utilitas bersama
+│       └── lib/          # Inisialisasi library, termasuk Supabase
+├── .gitignore
+├── AGENTS.md
+└── README.md
+```
 
-1. Install dependencies
+## Menjalankan frontend
 
-   ```bash
-   npm install
+Persyaratan: Node.js dan npm.
+
+1. Masuk ke folder frontend:
+
+   ```powershell
+   cd frontend
    ```
 
-2. Start the app
+2. Pasang dependency sesuai lockfile:
 
-   ```bash
+   ```powershell
+   npm ci
+   ```
+
+3. Siapkan environment variable. Salin `.env.example` menjadi `.env`, kemudian isi URL dan publishable key dari project Supabase:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+4. Jalankan Expo:
+
+   ```powershell
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+Perintah lain:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm run android
+npm run ios
+npm run web
+npm run lint
+npx tsc --noEmit
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Arsitektur frontend
 
-### Other setup steps
+- `src/app/` hanya untuk route dan layout Expo Router. Pertahankan nama file dan struktur route di sini.
+- `src/features/` berisi implementasi per domain fitur seperti autentikasi, barang, penyewaan, penyewa, dashboard, dan cuaca.
+- `src/providers/` berisi provider yang digunakan lintas fitur.
+- `src/shared/` berisi komponen, hook, konstanta, service, tipe, dan utilitas yang dipakai bersama.
+- `src/lib/` berisi konfigurasi library eksternal, termasuk Supabase.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Alias TypeScript `@/*` mengarah ke `frontend/src/*`, sedangkan `@/assets/*` mengarah ke `frontend/assets/*`.
 
-## Learn more
+## Backend Supabase
 
-To learn more about developing your project with Expo, look at the following resources:
+Folder `backend/supabase/` digunakan untuk menyimpan artefak pengelolaan Supabase seperti migration SQL, kebijakan RLS, Edge Functions, dan seed data. Folder ini bukan server Laravel atau Express terpisah.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-  > > > > > > > > > Temporary merge branch 2
+Lihat `backend/README.md` untuk pembagian folder.
