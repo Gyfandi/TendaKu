@@ -61,7 +61,6 @@ function RootNavigator() {
     if (isDocumentRoute && !user) {
       router.replace("/login");
     }
-
   }, [
     isAdmin,
     isAdminRoute,
@@ -113,6 +112,8 @@ function RootNavigator() {
       <Stack.Screen name="profile" options={{ title: "Profil Saya" }} />
       <Stack.Screen name="document" options={{ title: "Dokumen Saya" }} />
       <Stack.Screen name="camera" options={{ title: "Kamera" }} />
+      {/* Layar baru: lokasi pengambilan barang (Anggota 3) */}
+      <Stack.Screen name="location" options={{ title: "Lokasi Pengambilan" }} />
       <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
       <Stack.Screen name="penyewa" options={{ title: "Penyewa" }} />
 
