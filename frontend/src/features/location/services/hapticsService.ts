@@ -1,9 +1,16 @@
 import * as Haptics from "expo-haptics";
-import { Platform } from "react-native";
+import { Platform, Vibration } from "react-native";
 
 // Haptics hanya tersedia di perangkat native (bukan web).
 function haptikTersedia(): boolean {
   return Platform.OS !== "web";
+}
+
+// Getaran biasa sebagai cadangan di Android.
+function getarBiasa(pola: number | number[]): void {
+  if (Platform.OS === "android") {
+    Vibration.vibrate(pola);
+  }
 }
 
 // Getaran ringan untuk interaksi biasa, misalnya menekan tombol.
@@ -12,8 +19,10 @@ export async function getarSentuh(): Promise<void> {
     return;
   }
 
+  getarBiasa(60);
+
   try {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   } catch {
     // Perangkat tidak mendukung getaran; abaikan saja.
   }
@@ -24,6 +33,8 @@ export async function getarPilih(): Promise<void> {
   if (!haptikTersedia()) {
     return;
   }
+
+  getarBiasa(30);
 
   try {
     await Haptics.selectionAsync();
@@ -38,6 +49,8 @@ export async function getarSukses(): Promise<void> {
     return;
   }
 
+  getarBiasa([0, 80, 60, 80]);
+
   try {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   } catch {
@@ -50,6 +63,8 @@ export async function getarGagal(): Promise<void> {
   if (!haptikTersedia()) {
     return;
   }
+
+  getarBiasa([0, 250]);
 
   try {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
