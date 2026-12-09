@@ -43,6 +43,12 @@
           "cameraPermission": "TendaKu membutuhkan akses kamera untuk memotret barang dan kondisinya.",
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TendaKu membutuhkan akses lokasi untuk mencatat titik pengambilan barang."
+        }
       ]
     ],
     "experiments": {
