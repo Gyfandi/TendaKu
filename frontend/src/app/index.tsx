@@ -182,6 +182,18 @@ const handleDelete = (barang: Barang) => {
                     color={colors.white}
                   />
                 </Pressable>
+                {/* Tombol baru: lokasi pengambilan barang (Anggota 3) */}
+                <Pressable
+                  accessibilityLabel="Buka lokasi pengambilan"
+                  onPress={() => router.push("/location")}
+                  style={s.topAction}
+                >
+                  <Ionicons
+                    name="location-outline"
+                    size={22}
+                    color={colors.white}
+                  />
+                </Pressable>
                 {user && (
                   <Pressable
                     accessibilityLabel="Buka dokumen saya"
