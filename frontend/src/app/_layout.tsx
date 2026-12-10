@@ -111,7 +111,6 @@ function RootNavigator() {
       <Stack.Screen name="register" options={{ headerShown: false }} />
       <Stack.Screen name="profile" options={{ title: "Profil Saya" }} />
       <Stack.Screen name="document" options={{ title: "Dokumen Saya" }} />
-      <Stack.Screen name="camera" options={{ title: "Kamera" }} />
       {/* Layar baru: lokasi pengambilan barang (Anggota 3) */}
       <Stack.Screen name="location" options={{ title: "Lokasi Pengambilan" }} />
       <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
