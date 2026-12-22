@@ -3,13 +3,41 @@ import { AuthProvider, useAuth } from "@/features/auth/AuthContext";
 import { RentalProvider } from "@/providers/RentalContext";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
+import * as Notifications from "expo-notifications";
 
 function RootNavigator() {
   const { user, isAdmin, isInitializing } = useAuth();
   const router = useRouter();
   const segments = useSegments() as string[];
   const firstSegment = segments[0];
+  useEffect(() => {
+  const periksaNotifikasi = async () => {
+    try {
+      const jadwal =
+        await Notifications.getAllScheduledNotificationsAsync();
+
+      console.log("=== JADWAL NOTIFIKASI TENDAKU ===");
+      console.log("Jumlah:", jadwal.length);
+
+      jadwal.forEach((item, index) => {
+        console.log(`Notifikasi ${index + 1}:`);
+        console.log("Judul:", item.content.title);
+        console.log("Data:", item.content.data);
+        console.log("Trigger:", item.trigger);
+      });
+
+      Alert.alert(
+        "Jadwal Notifikasi",
+        `Ditemukan ${jadwal.length} notifikasi terjadwal. Periksa Metro Console untuk detailnya.`,
+      );
+    } catch (error) {
+      console.warn("Gagal memeriksa jadwal notifikasi:", error);
+    }
+  };
+
+  periksaNotifikasi();
+}, []);
 
   const isAdminRoute =
     firstSegment === "dashboard" || firstSegment === "penyewa";

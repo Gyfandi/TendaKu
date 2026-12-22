@@ -32,7 +32,7 @@ interface RentalContextValue {
   error: string | null;
   muatUlang: () => Promise<void>;
 
-  sewaBarang: (data: DataTransaksiBaru) => boolean;
+  sewaBarang: (data: DataTransaksiBaru) => Transaksi | null;
   sewaBarangAsync: (data: DataTransaksiBaru) => Promise<HasilSewa>;
 
   tambahBarang: (data: DataBarangBaru) => Promise<HasilSewa>;
@@ -78,17 +78,18 @@ export function RentalProvider({ children }: { children: ReactNode }) {
       ),
     );
 
-  const sewaBarang = (data: DataTransaksiBaru): boolean => {
+  const sewaBarang = (data: DataTransaksiBaru): Transaksi | null => {
     const target = barang.find((b) => b.id === data.barangId);
 
     if (!target || data.jumlah < 1 || data.jumlah > target.stok) {
-      return false;
+      return null;
     }
 
+    const transaksiBaru = buatTransaksi(data);
     kurangiStok(data.barangId, data.jumlah);
-    setTransaksi((prev) => [...prev, buatTransaksi(data)]);
+    setTransaksi((prev) => [...prev, transaksiBaru]);
 
-    return true;
+    return transaksiBaru;
   };
 
   const sewaBarangAsync = async (

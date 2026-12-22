@@ -3,10 +3,11 @@ import { colors } from "@/shared/constants/styles";
 import { useRental } from "@/providers/RentalContext";
 import { formatRupiah, hitungDurasi, hitungTotalHarga } from "@/features/penyewaan/utils/hitung";
 import { parseTanggal } from "@/features/penyewaan/utils/tanggal";
+import { jadwalkanPengingatPenyewaan } from "@/features/penyewaan/services/localNotificationService";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Row = ({ label, value }: { label: string; value: string }) => (
@@ -67,11 +68,12 @@ export default function RingkasanTransaksiScreen() {
   const subtotalPerHari = barang.hargaPerHari * jumlahUnit;
   const total = hitungTotalHarga(barang.hargaPerHari, durasi, jumlahUnit);
 
-  const handleSelesai = () => {
+  const handleSelesai = async () => {
     if (tersimpan) return; // cegah transaksi ganda
     setTersimpan(true);
+    setGagal(false);
 
-    const berhasil = sewaBarang({
+    const transaksiBaru = sewaBarang({
       barangId: barang.id,
       penyewa,
       jumlah: jumlahUnit,
@@ -79,10 +81,27 @@ export default function RingkasanTransaksiScreen() {
       tanggalKembali,
     });
 
-    if (!berhasil) {
+    if (!transaksiBaru) {
       setGagal(true);
       setTersimpan(false);
       return;
+    }
+
+    // Transaksi tetap berhasil meskipun pengguna menolak izin notifikasi.
+    try {
+      const hasilNotifikasi =
+        await jadwalkanPengingatPenyewaan(transaksiBaru);
+
+      if (hasilNotifikasi.status === "permission-denied") {
+        Alert.alert(
+          "Penyewaan berhasil",
+          "Izin notifikasi belum diberikan. Pengingat tanggal pengembalian tidak dapat ditampilkan.",
+          [{ text: "Mengerti", onPress: () => router.replace("/") }],
+        );
+        return;
+      }
+    } catch (error) {
+      console.warn("Gagal menjadwalkan pengingat penyewaan:", error);
     }
 
     router.replace("/");
