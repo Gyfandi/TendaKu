@@ -23,10 +23,17 @@ export const getStatusAktual = (
   t: Transaksi,
   hariIni: Date = new Date(),
 ): StatusTransaksi => {
-  if (t.status === "dikembalikan") return "dikembalikan";
+  if (
+    t.status === "dikembalikan" ||
+    t.status === "dibatalkan" ||
+    t.status === "menunggu"
+  ) {
+    return t.status;
+  }
+
   return hitungHariTelat(t.tanggalKembali, hariIni) > 0
     ? "terlambat"
-    : "dipinjam";
+    : t.status;
 };
 
 // denda: 50% harga sewa per unit per hari telat
@@ -34,9 +41,17 @@ export const hitungDenda = (
   t: Transaksi,
   hariIni: Date = new Date(),
 ): number => {
-  if (t.status === "dikembalikan") return 0;
+  if (
+    t.status === "dikembalikan" ||
+    t.status === "dibatalkan" ||
+    t.status === "menunggu"
+  ) {
+    return 0;
+  }
+
   const barang = daftarBarang.find((b) => b.id === t.barangId);
   if (!barang) return 0;
+
   return (
     hitungHariTelat(t.tanggalKembali, hariIni) *
     barang.hargaPerHari *

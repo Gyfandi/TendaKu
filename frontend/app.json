@@ -44,7 +44,13 @@
           "locationWhenInUsePermission": "TendaKu membutuhkan akses lokasi untuk mencatat titik pengambilan barang."
         }
       ],
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "color": "#216E45",
+          "defaultChannel": "status-penyewaan"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

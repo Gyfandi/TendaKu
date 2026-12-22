@@ -1,6 +1,16 @@
 import { Transaksi } from "@/features/penyewaan/types/transaksi";
+import { tanggalDefault } from "@/features/penyewaan/utils/tanggal";
 
 export const daftarTransaksi: Transaksi[] = [
+  {
+    id: "T006",
+    penyewa: "Raka Mahendra",
+    barangId: 1,
+    jumlah: 1,
+    tanggalPinjam: tanggalDefault(1),
+    tanggalKembali: tanggalDefault(4),
+    status: "menunggu",
+  },
   {
     id: "T001",
     penyewa: "Budi Santoso",
