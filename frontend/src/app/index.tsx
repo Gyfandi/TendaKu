@@ -3,8 +3,9 @@ import BarangCard from "@/features/barang/components/BarangCard";
 import WeatherCard from "@/features/weather/components/WeatherCard";
 import { colors } from "@/shared/constants/styles";
 import { useAuth } from "@/features/auth/AuthContext";
-import { useRental } from "@/providers/RentalContext";
 import { Barang } from "@/features/barang/types/barang";
+import { usePushNotifications } from "@/providers/PushNotificationContext";
+import { useRental } from "@/providers/RentalContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -35,6 +36,7 @@ const kategori = [
 export default function HomeScreen() {
   const router = useRouter();
   const { isAdmin, user } = useAuth();
+  const { unreadCount } = usePushNotifications();
   // Data barang kini dimuat secara async lewat RentalContext.
   const {
   barang: daftarBarang,
@@ -171,6 +173,25 @@ const handleDelete = (barang: Barang) => {
                     </Pressable>
                   </>
                 )}
+                {/* Tombol push notification status penyewaan (Anggota 2) */}
+                <Pressable
+                  accessibilityLabel="Buka notifikasi penyewaan"
+                  onPress={() => router.push("/notifikasi")}
+                  style={s.topAction}
+                >
+                  <Ionicons
+                    name="notifications-outline"
+                    size={22}
+                    color={colors.white}
+                  />
+                  {unreadCount > 0 && (
+                    <View style={s.notifBadge}>
+                      <Text style={s.notifBadgeText}>
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
                 {/* Tombol baru: lokasi pengambilan barang (Anggota 3) */}
                 <Pressable
                   accessibilityLabel="Buka lokasi pengambilan"
@@ -504,6 +525,26 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.13)",
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+  },
+  notifBadge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.danger,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  notifBadgeText: {
+    color: colors.white,
+    fontSize: 9,
+    fontWeight: "900",
   },
   pageContent: { width: "100%", maxWidth: 1440, alignSelf: "center" },
   intro: { paddingTop: 24, paddingBottom: 17 },

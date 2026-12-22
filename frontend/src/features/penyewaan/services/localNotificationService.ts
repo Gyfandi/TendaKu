@@ -20,18 +20,32 @@ export type HasilPenjadwalanNotifikasi =
   | { status: "permission-denied" }
   | { status: "unsupported" };
 
+let channelLokalSiap = false;
+
 // Menyiapkan saluran notifikasi Android dan meminta izin pengguna.
 export async function siapkanNotifikasiLokal(): Promise<boolean> {
   if (Platform.OS === "web") return false;
 
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: "Pengingat Penyewaan",
-      description: "Pengingat tanggal pengembalian perlengkapan TendaKu.",
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#208AEF",
-    });
+    try {
+      const channel = await Notifications.setNotificationChannelAsync(
+        CHANNEL_ID,
+        {
+          name: "Pengingat Penyewaan",
+          description: "Pengingat tanggal pengembalian perlengkapan TendaKu.",
+          importance: Notifications.AndroidImportance.HIGH,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: "#208AEF",
+        },
+      );
+      channelLokalSiap = Boolean(channel);
+    } catch (error) {
+      channelLokalSiap = false;
+      console.warn(
+        "Channel notifikasi lokal Android dilewati, menggunakan channel default:",
+        error,
+      );
+    }
   }
 
   const permission = await Notifications.getPermissionsAsync();
@@ -76,7 +90,8 @@ async function jadwalkanJikaMasihAkanDatang(
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: tanggal,
-      channelId: Platform.OS === "android" ? CHANNEL_ID : undefined,
+      channelId:
+        Platform.OS === "android" && channelLokalSiap ? CHANNEL_ID : undefined,
       delivery: "bestEffort",
     },
   });

@@ -1,10 +1,12 @@
-import { colors } from "@/shared/constants/styles";
 import { useAuth } from "@/features/auth/AuthContext";
+import { usePushNotifications } from "@/providers/PushNotificationContext";
+import { colors } from "@/shared/constants/styles";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -14,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, isAdmin, signOut, isLoading } = useAuth();
+  const { registrationStatus, unreadCount } = usePushNotifications();
 
   const handleLogout = async () => {
     const result = await signOut();
@@ -27,7 +30,10 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.avatar}>
           <Ionicons
             name={isAdmin ? "shield-checkmark" : "person"}
@@ -85,7 +91,41 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
+
+          <View style={styles.separator} />
+
+          <View style={styles.infoRow}>
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color={colors.primary}
+            />
+            <View style={styles.infoCopy}>
+              <Text style={styles.label}>Push Notification</Text>
+              <Text style={styles.value}>
+                {registrationStatus === "registered"
+                  ? "Aktif (siap menerima update status)"
+                  : "Belum aktif — ketuk Notifikasi untuk cek"}
+              </Text>
+            </View>
+          </View>
         </View>
+
+        <Pressable
+          onPress={() => router.push("/notifikasi")}
+          style={styles.secondaryButton}
+        >
+          <Ionicons
+            name="notifications-outline"
+            size={19}
+            color={colors.primary}
+          />
+          <Text style={styles.secondaryText}>
+            {unreadCount > 0
+              ? `Notifikasi Penyewaan (${unreadCount} baru)`
+              : "Notifikasi & Push Token"}
+          </Text>
+        </Pressable>
 
         {isAdmin && (
           <Pressable
@@ -121,7 +161,7 @@ export default function ProfileScreen() {
             </>
           )}
         </Pressable>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -132,7 +172,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     padding: 24,
     alignItems: "center",
     justifyContent: "center",

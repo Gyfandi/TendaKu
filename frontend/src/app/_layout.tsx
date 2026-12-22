@@ -1,6 +1,7 @@
-import { colors } from "@/shared/constants/styles";
 import { AuthProvider, useAuth } from "@/features/auth/AuthContext";
+import { PushNotificationProvider } from "@/providers/PushNotificationContext";
 import { RentalProvider } from "@/providers/RentalContext";
+import { colors } from "@/shared/constants/styles";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
@@ -141,6 +142,8 @@ function RootNavigator() {
       <Stack.Screen name="document" options={{ title: "Dokumen Saya" }} />
       {/* Layar baru: lokasi pengambilan barang (Anggota 3) */}
       <Stack.Screen name="location" options={{ title: "Lokasi Pengambilan" }} />
+      {/* Layar push notification perubahan status penyewaan (Anggota 2) */}
+      <Stack.Screen name="notifikasi" options={{ title: "Notifikasi" }} />
       <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
       <Stack.Screen name="penyewa" options={{ title: "Penyewa" }} />
 
@@ -169,9 +172,11 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RentalProvider>
-        <RootNavigator />
-      </RentalProvider>
+      <PushNotificationProvider>
+        <RentalProvider>
+          <RootNavigator />
+        </RentalProvider>
+      </PushNotificationProvider>
     </AuthProvider>
   );
 }

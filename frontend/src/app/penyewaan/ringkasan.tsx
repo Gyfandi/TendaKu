@@ -1,9 +1,11 @@
+import { useAuth } from "@/features/auth/AuthContext";
+import { jadwalkanPengingatPenyewaan } from "@/features/penyewaan/services/localNotificationService";
 import { rentalStyles as s } from "@/features/penyewaan/styles/rentalStyles";
-import { colors } from "@/shared/constants/styles";
-import { useRental } from "@/providers/RentalContext";
 import { formatRupiah, hitungDurasi, hitungTotalHarga } from "@/features/penyewaan/utils/hitung";
 import { parseTanggal } from "@/features/penyewaan/utils/tanggal";
-import { jadwalkanPengingatPenyewaan } from "@/features/penyewaan/services/localNotificationService";
+import { usePushNotifications } from "@/providers/PushNotificationContext";
+import { useRental } from "@/providers/RentalContext";
+import { colors } from "@/shared/constants/styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -27,6 +29,8 @@ export default function RingkasanTransaksiScreen() {
       jumlah: string;
     }>();
 
+  const { user } = useAuth();
+  const { expoPushToken } = usePushNotifications();
   const { barang: daftarBarang, sewaBarang } = useRental();
   const [tersimpan, setTersimpan] = useState(false);
   const [gagal, setGagal] = useState(false);
@@ -76,6 +80,8 @@ export default function RingkasanTransaksiScreen() {
     const transaksiBaru = sewaBarang({
       barangId: barang.id,
       penyewa,
+      userId: user?.id,
+      pushToken: expoPushToken ?? undefined,
       jumlah: jumlahUnit,
       tanggalPinjam,
       tanggalKembali,

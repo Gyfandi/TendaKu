@@ -1,9 +1,7 @@
-import AsyncState from "@/shared/components/AsyncState";
 import StatCard from "@/features/dashboard/components/StatCard";
 import { dashboardStyles } from "@/features/dashboard/styles/dashboardStyles";
-import { colors, styles } from "@/shared/constants/styles";
-import { useRental } from "@/providers/RentalContext";
-import { StatusTransaksi } from "@/features/penyewaan/types/transaksi";
+import { buatKontenPushStatusPenyewaan } from "@/features/notifications/services/pushNotificationService";
+import { StatusTransaksi, Transaksi } from "@/features/penyewaan/types/transaksi";
 import {
   formatRupiah,
   getStatusAktual,
@@ -11,10 +9,23 @@ import {
   hitungDurasi,
   hitungTotalHarga,
 } from "@/features/penyewaan/utils/hitung";
+import { usePushNotifications } from "@/providers/PushNotificationContext";
+import { useRental } from "@/providers/RentalContext";
+import AsyncState from "@/shared/components/AsyncState";
+import { colors, styles } from "@/shared/constants/styles";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 
 interface StatItem {
   id: string;
@@ -28,56 +39,89 @@ type FilterStatus = "semua" | StatusTransaksi;
 
 const daftarFilter: { key: FilterStatus; label: string }[] = [
   { key: "semua", label: "Semua" },
+  { key: "menunggu", label: "Menunggu" },
+  { key: "dikonfirmasi", label: "Dikonfirmasi" },
   { key: "dipinjam", label: "Dipinjam" },
   { key: "terlambat", label: "Terlambat" },
   { key: "dikembalikan", label: "Dikembalikan" },
+  { key: "dibatalkan", label: "Dibatalkan" },
 ];
 
 const warnaStatus = (status: StatusTransaksi): string => {
+  if (status === "menunggu") return "#D97706";
+  if (status === "dikonfirmasi") return "#2563EB";
   if (status === "terlambat") return colors.danger;
   if (status === "dikembalikan") return colors.textSecondary;
+  if (status === "dibatalkan") return "#991B1B";
   return colors.success;
+};
+
+const labelStatus = (status: StatusTransaksi): string => {
+  switch (status) {
+    case "menunggu":
+      return "MENUNGGU";
+    case "dikonfirmasi":
+      return "DIKONFIRMASI";
+    case "dipinjam":
+      return "DIPINJAM";
+    case "terlambat":
+      return "TERLAMBAT";
+    case "dikembalikan":
+      return "DIKEMBALIKAN";
+    case "dibatalkan":
+      return "DIBATALKAN";
+  }
 };
 
 export default function Dashboard() {
   const router = useRouter();
   const navigation = useNavigation();
+  const { expoPushToken } = usePushNotifications();
   const {
     barang: daftarBarang,
     transaksi: daftarTransaksi,
     isLoading,
     error,
     muatUlang,
+    ubahStatusTransaksi,
   } = useRental();
 
-  // useState: filter status yang sedang dipilih
   const [filter, setFilter] = useState<FilterStatus>("semua");
+  const [refreshing, setRefreshing] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [statusFeedback, setStatusFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
 
-  const transaksiAktif = daftarTransaksi.filter(
-    (t) => getStatusAktual(t) !== "dikembalikan",
-  );
+  const transaksiAktif = daftarTransaksi.filter((t) => {
+    const status = getStatusAktual(t);
+    return status !== "dikembalikan" && status !== "dibatalkan";
+  });
   const transaksiTerlambat = daftarTransaksi.filter(
     (t) => getStatusAktual(t) === "terlambat",
+  );
+  const transaksiMenunggu = daftarTransaksi.filter(
+    (t) => getStatusAktual(t) === "menunggu",
   );
   const unitDisewa = transaksiAktif.reduce((total, t) => total + t.jumlah, 0);
   const totalPenyewa = new Set(daftarTransaksi.map((t) => t.penyewa)).size;
 
-  // Transaksi yang ditampilkan mengikuti filter
   const transaksiTampil = daftarTransaksi.filter(
     (t) => filter === "semua" || getStatusAktual(t) === filter,
   );
 
-  // useEffect: ubah judul header setiap jumlah transaksi terlambat berubah
   useEffect(() => {
     navigation.setOptions({
       title:
-        transaksiTerlambat.length > 0
-          ? `Dashboard (${transaksiTerlambat.length} terlambat)`
-          : "Dashboard",
+        transaksiMenunggu.length > 0
+          ? `Dashboard (${transaksiMenunggu.length} menunggu)`
+          : transaksiTerlambat.length > 0
+            ? `Dashboard (${transaksiTerlambat.length} terlambat)`
+            : "Dashboard",
     });
-  }, [navigation, transaksiTerlambat.length]);
+  }, [navigation, transaksiMenunggu.length, transaksiTerlambat.length]);
 
-  // canGoBack + back + replace
   const handleKembali = () => {
     if (router.canGoBack()) {
       router.back();
@@ -86,8 +130,88 @@ export default function Dashboard() {
     }
   };
 
-  // Loading / error saat data rental masih dimuat secara async.
-  // Diletakkan setelah semua hook agar urutan hook tetap konsisten.
+  const jalankanUbahStatus = async (
+    transaksi: Transaksi,
+    statusBaru: StatusTransaksi,
+  ) => {
+    setProcessingId(transaksi.id);
+    setStatusFeedback(null);
+
+    try {
+      const hasil = await ubahStatusTransaksi(
+        transaksi.id,
+        statusBaru,
+        expoPushToken,
+      );
+
+      if (!hasil.success) {
+        setStatusFeedback({ ok: false, text: hasil.message });
+        if (Platform.OS !== "web") {
+          Alert.alert("Gagal", hasil.message);
+        }
+        return;
+      }
+
+      const pushSummary = hasil.pushResult?.message
+        ? `${hasil.message}\n${hasil.pushResult.message}`
+        : hasil.message;
+
+      setStatusFeedback({
+        ok: Boolean(hasil.pushResult?.success),
+        text: pushSummary,
+      });
+
+      if (Platform.OS !== "web") {
+        Alert.alert(
+          hasil.pushResult?.success
+            ? "Status Diperbarui & Push Terkirim"
+            : "Status Diperbarui",
+          pushSummary,
+        );
+      }
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleUbahStatus = (
+    transaksi: Transaksi,
+    statusBaru: StatusTransaksi,
+    namaBarang?: string,
+  ) => {
+    if (processingId) return;
+
+    const preview = buatKontenPushStatusPenyewaan(statusBaru, namaBarang);
+
+    if (Platform.OS === "web") {
+      void jalankanUbahStatus(transaksi, statusBaru);
+      return;
+    }
+
+    Alert.alert(
+      "Perbarui Status Penyewaan",
+      `Ubah status penyewaan ${transaksi.penyewa} menjadi ${labelStatus(statusBaru)}?\n\nPush notification yang akan dikirim:\n"${preview.title}"\n${preview.body}`,
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Kirim & Perbarui",
+          onPress: () => {
+            void jalankanUbahStatus(transaksi, statusBaru);
+          },
+        },
+      ],
+    );
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await muatUlang();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   if (isLoading || error) {
     return (
       <AsyncState
@@ -110,10 +234,10 @@ export default function Dashboard() {
     },
     {
       id: "2",
-      label: "Barang Tersedia",
-      nilai: daftarBarang.filter((b) => b.stok > 0).length,
-      icon: "checkmark-circle",
-      warna: colors.success,
+      label: "Menunggu Konfirmasi",
+      nilai: transaksiMenunggu.length,
+      icon: "time",
+      warna: "#D97706",
     },
     {
       id: "3",
@@ -146,9 +270,20 @@ export default function Dashboard() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void handleRefresh()}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
+      }
+    >
       <View style={styles.header}>
-        <Text style={styles.greeting}>Ringkasan rental</Text>
+        <Text style={styles.greeting}>Ringkasan rental & konfirmasi</Text>
         <Text style={styles.title}>Dashboard</Text>
       </View>
 
@@ -164,7 +299,6 @@ export default function Dashboard() {
         ))}
       </View>
 
-      {/* Menu navigasi pakai router.push() */}
       <View style={dashboardStyles.menuRow}>
         <Pressable
           style={dashboardStyles.menuButton}
@@ -175,19 +309,42 @@ export default function Dashboard() {
         </Pressable>
         <Pressable
           style={dashboardStyles.menuButton}
-          onPress={() => router.push("/penyewaan/ringkasan")}
+          onPress={() => router.push("/notifikasi")}
         >
-          <Ionicons name="receipt" size={18} color={colors.white} />
-          <Text style={dashboardStyles.menuText}>Ringkasan</Text>
+          <Ionicons name="notifications" size={18} color={colors.white} />
+          <Text style={dashboardStyles.menuText}>Push Notif</Text>
         </Pressable>
       </View>
 
+      {statusFeedback && (
+        <View
+          style={[
+            dashboardStyles.feedbackBanner,
+            !statusFeedback.ok && dashboardStyles.feedbackBannerWarning,
+          ]}
+        >
+          <Ionicons
+            name={
+              statusFeedback.ok
+                ? "checkmark-circle"
+                : "information-circle"
+            }
+            size={20}
+            color={statusFeedback.ok ? colors.success : "#B45309"}
+          />
+          <Text style={dashboardStyles.feedbackText}>
+            {statusFeedback.text}
+          </Text>
+        </View>
+      )}
+
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Daftar Transaksi</Text>
-        <Text style={styles.sectionLink}>{transaksiTampil.length} transaksi</Text>
+        <Text style={styles.sectionLink}>
+          {transaksiTampil.length} transaksi
+        </Text>
       </View>
 
-      {/* Chip filter status */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -202,7 +359,10 @@ export default function Dashboard() {
               style={[styles.categoryItem, active && styles.categoryItemActive]}
             >
               <Text
-                style={[styles.categoryText, active && styles.categoryTextActive]}
+                style={[
+                  styles.categoryText,
+                  active && styles.categoryTextActive,
+                ]}
               >
                 {item.label}
               </Text>
@@ -225,6 +385,7 @@ export default function Dashboard() {
         );
         const denda = hitungDenda(t);
         const status = getStatusAktual(t);
+        const sedangDiproses = processingId === t.id;
 
         return (
           <View key={t.id} style={dashboardStyles.trxCard}>
@@ -237,12 +398,13 @@ export default function Dashboard() {
                 ]}
               >
                 <Text style={dashboardStyles.badgeText}>
-                  {status.toUpperCase()}
+                  {labelStatus(status)}
                 </Text>
               </View>
             </View>
             <Text style={dashboardStyles.trxDetail}>
-              {barang?.nama} x{t.jumlah} · {durasi} hari
+              {barang?.nama ?? `Barang #${t.barangId}`} x{t.jumlah} · {durasi}{" "}
+              hari
             </Text>
             <Text style={dashboardStyles.trxDetail}>
               {t.tanggalPinjam} → {t.tanggalKembali}
@@ -261,6 +423,135 @@ export default function Dashboard() {
               >
                 Denda: {formatRupiah(denda)}
               </Text>
+            )}
+
+            {status === "menunggu" && (
+              <View style={dashboardStyles.trxActions}>
+                <Pressable
+                  disabled={sedangDiproses || processingId !== null}
+                  onPress={() =>
+                    handleUbahStatus(t, "dikonfirmasi", barang?.nama)
+                  }
+                  style={({ pressed }) => [
+                    dashboardStyles.confirmButton,
+                    (pressed || sedangDiproses) &&
+                      dashboardStyles.buttonDisabled,
+                  ]}
+                >
+                  {sedangDiproses ? (
+                    <ActivityIndicator size="small" color={colors.white} />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="checkmark-circle-outline"
+                        size={16}
+                        color={colors.white}
+                      />
+                      <Text style={dashboardStyles.confirmButtonText}>
+                        Konfirmasi & Push
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+                <Pressable
+                  disabled={sedangDiproses || processingId !== null}
+                  onPress={() =>
+                    handleUbahStatus(t, "dibatalkan", barang?.nama)
+                  }
+                  style={({ pressed }) => [
+                    dashboardStyles.dangerActionButton,
+                    (pressed || sedangDiproses) &&
+                      dashboardStyles.buttonDisabled,
+                  ]}
+                >
+                  <Ionicons
+                    name="close-circle-outline"
+                    size={16}
+                    color={colors.danger}
+                  />
+                  <Text style={dashboardStyles.dangerActionText}>Tolak</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {status === "dikonfirmasi" && (
+              <View style={dashboardStyles.trxActions}>
+                <Pressable
+                  disabled={sedangDiproses || processingId !== null}
+                  onPress={() => handleUbahStatus(t, "dipinjam", barang?.nama)}
+                  style={({ pressed }) => [
+                    dashboardStyles.confirmButton,
+                    (pressed || sedangDiproses) &&
+                      dashboardStyles.buttonDisabled,
+                  ]}
+                >
+                  {sedangDiproses ? (
+                    <ActivityIndicator size="small" color={colors.white} />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="bag-check-outline"
+                        size={16}
+                        color={colors.white}
+                      />
+                      <Text style={dashboardStyles.confirmButtonText}>
+                        Mulai Pinjam
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+                <Pressable
+                  disabled={sedangDiproses || processingId !== null}
+                  onPress={() =>
+                    handleUbahStatus(t, "dikembalikan", barang?.nama)
+                  }
+                  style={({ pressed }) => [
+                    dashboardStyles.secondaryActionButton,
+                    (pressed || sedangDiproses) &&
+                      dashboardStyles.buttonDisabled,
+                  ]}
+                >
+                  <Ionicons
+                    name="return-down-back-outline"
+                    size={16}
+                    color={colors.primary}
+                  />
+                  <Text style={dashboardStyles.secondaryActionText}>
+                    Selesai
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+
+            {(status === "dipinjam" || status === "terlambat") && (
+              <View style={dashboardStyles.trxActions}>
+                <Pressable
+                  disabled={sedangDiproses || processingId !== null}
+                  onPress={() =>
+                    handleUbahStatus(t, "dikembalikan", barang?.nama)
+                  }
+                  style={({ pressed }) => [
+                    dashboardStyles.secondaryActionButton,
+                    (pressed || sedangDiproses) &&
+                      dashboardStyles.buttonDisabled,
+                  ]}
+                >
+                  {sedangDiproses ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="checkmark-done-outline"
+                        size={16}
+                        color={colors.primary}
+                      />
+                      <Text style={dashboardStyles.secondaryActionText}>
+                        Tandai Dikembalikan & Push
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+              </View>
             )}
           </View>
         );
