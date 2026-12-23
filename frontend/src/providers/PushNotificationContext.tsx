@@ -102,8 +102,14 @@ export function PushNotificationProvider({
       const item = ubahKeRiwayatNotifikasi(response.notification, true);
       tambahKeRiwayat(item);
 
-      // Arahkan pengguna ke layar Notifikasi untuk melihat detail perubahan status.
-      router.push("/notifikasi");
+            // Buka detail penyewaan terkait, atau layar Notifikasi jika rentalId tidak ada.
+      const rentalId = response.notification.request.content.data?.rentalId;
+
+      if (typeof rentalId === "string" && rentalId) {
+        router.push({ pathname: "/penyewaan/[id]", params: { id: rentalId } });
+      } else {
+        router.push("/notifikasi");
+      }
     },
     [router, tambahKeRiwayat],
   );

@@ -160,7 +160,10 @@ function RootNavigator() {
         name="penyewaan/index"
         options={{ title: "Form Penyewaan" }}
       />
-
+      <Stack.Screen
+        name="penyewaan/[id]"
+        options={{ title: "Detail Penyewaan" }}
+      />
       <Stack.Screen
         name="penyewaan/ringkasan"
         options={{ title: "Ringkasan Transaksi" }}
