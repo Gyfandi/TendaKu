@@ -228,6 +228,13 @@ export async function daftarPushNotification(): Promise<PushRegistrationResult> 
       error instanceof Error ? error.message : "Terjadi kesalahan tidak diketahui.";
     const isExpoGoError = detail.toLowerCase().includes("expo go");
 
+    if (/firebase|fcm/i.test(detail)) {
+      return {
+        status: "error",
+        message: `Konfigurasi Firebase (FCM) belum siap. Pastikan google-services.json terpasang, lalu build ulang development build. Detail: ${detail}`,
+      };
+    }
+
     return {
       status: isExpoGoError ? "expo-go-unsupported" : "error",
       message: isExpoGoError
@@ -488,7 +495,6 @@ async function kirimViaEdgeFunction(body: Record<string, unknown>): Promise<Push
 
 export async function kirimPushPerubahanStatus(
   payload: PushRentalStatusPayload,
-  fallbackDeviceToken?: string | null,
 ): Promise<PushDispatchResult> {
   const { title, body } = buatKontenPushStatusPenyewaan(
     payload.status,
@@ -499,21 +505,6 @@ export async function kirimPushPerubahanStatus(
     payload.userId,
     payload.targetPushToken,
   );
-
-  let menggunakanFallbackPerangkatIni = false;
-
-  if (tokens.length === 0 && isValidExpoPushToken(fallbackDeviceToken)) {
-    tokens.push(fallbackDeviceToken);
-    menggunakanFallbackPerangkatIni = true;
-  }
-
-  if (tokens.length === 0) {
-    const savedLocal = await ambilTokenTersimpanLokal();
-    if (savedLocal) {
-      tokens.push(savedLocal);
-      menggunakanFallbackPerangkatIni = true;
-    }
-  }
 
   const notificationData: Record<string, unknown> = {
     source: "tendaku-push",
@@ -540,12 +531,7 @@ export async function kirimPushPerubahanStatus(
   });
 
   if (edgeResult?.success) {
-    return menggunakanFallbackPerangkatIni
-      ? {
-          ...edgeResult,
-          message: `${edgeResult.message} (Menggunakan token perangkat ini untuk pengujian.)`,
-        }
-      : edgeResult;
+    return edgeResult;
   }
 
   if (tokens.length === 0) {
@@ -559,21 +545,12 @@ export async function kirimPushPerubahanStatus(
   }
 
   // 2. Fallback langsung ke Expo Push API (berguna saat Edge Function belum di-deploy).
-  const directResult = await kirimLangsungKeExpoPushApi({
+  return kirimLangsungKeExpoPushApi({
     tokens,
     title,
     body,
     data: notificationData,
   });
-
-  if (directResult.success && menggunakanFallbackPerangkatIni) {
-    return {
-      ...directResult,
-      message: `${directResult.message} (Menggunakan token perangkat ini untuk pengujian.)`,
-    };
-  }
-
-  return directResult;
 }
 
 export async function kirimUjiPushKonfirmasi(

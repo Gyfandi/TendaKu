@@ -52,7 +52,6 @@ interface RentalContextValue {
   ubahStatusTransaksi: (
     transaksiId: string,
     statusBaru: StatusTransaksi,
-    fallbackDeviceToken?: string | null,
   ) => Promise<HasilUbahStatus>;
 
   tambahBarang: (data: DataBarangBaru) => Promise<HasilSewa>;
@@ -203,7 +202,6 @@ export function RentalProvider({ children }: { children: ReactNode }) {
   const ubahStatusTransaksi = async (
     transaksiId: string,
     statusBaru: StatusTransaksi,
-    fallbackDeviceToken?: string | null,
   ): Promise<HasilUbahStatus> => {
     const target = transaksi.find((t) => t.id === transaksiId);
 
@@ -251,7 +249,6 @@ export function RentalProvider({ children }: { children: ReactNode }) {
         userId: target.userId,
         targetPushToken: target.pushToken,
       },
-      fallbackDeviceToken,
     );
 
     return {

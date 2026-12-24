@@ -3,16 +3,6 @@ import * as Notifications from "expo-notifications";
 import { parseTanggal } from "@/features/penyewaan/utils/tanggal";
 import { Transaksi } from "@/features/penyewaan/types/transaksi";
 
-// Notifikasi yang diterima ketika aplikasi sedang terbuka tetap ditampilkan.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
-
 const CHANNEL_ID = "pengingat-penyewaan";
 
 export type HasilPenjadwalanNotifikasi =
@@ -163,4 +153,41 @@ export async function batalkanPengingatPenyewaan(
       Notifications.cancelScheduledNotificationAsync(item.identifier),
     ),
   );
+}
+
+// Batalkan pengingat jika push menyatakan penyewaan sudah selesai.
+export async function batalkanPengingatDariPush(
+  data: Record<string, unknown> | undefined,
+): Promise<void> {
+  const selesai =
+    data?.status === "dikembalikan" || data?.status === "dibatalkan";
+
+  if (!selesai || typeof data?.rentalId !== "string") return;
+
+  try {
+    await batalkanPengingatPenyewaan(data.rentalId);
+  } catch (error) {
+    console.warn("Gagal membatalkan pengingat penyewaan:", error);
+  }
+}
+
+// Untuk demo: notifikasi terjadwal yang muncul 10 detik kemudian.
+export async function jadwalkanTesPengingat(): Promise<boolean> {
+  if (!(await siapkanNotifikasiLokal())) return false;
+
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "Tes pengingat pengembalian",
+      body: "Notifikasi lokal ini dijadwalkan 10 detik yang lalu.",
+      data: { source: "tendaku-local", type: "rental_test" },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 10,
+      channelId:
+        Platform.OS === "android" && channelLokalSiap ? CHANNEL_ID : undefined,
+    },
+  });
+
+  return true;
 }

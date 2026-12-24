@@ -21,6 +21,7 @@ import {
 import { Platform } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthContext";
+import { batalkanPengingatDariPush } from "@/features/penyewaan/services/localNotificationService";
 import {
   daftarPushNotification,
   konfigurasiHandlerNotifikasi,
@@ -101,8 +102,9 @@ export function PushNotificationProvider({
 
       const item = ubahKeRiwayatNotifikasi(response.notification, true);
       tambahKeRiwayat(item);
+      void batalkanPengingatDariPush(response.notification.request.content.data);
 
-            // Buka detail penyewaan terkait, atau layar Notifikasi jika rentalId tidak ada.
+      // Buka detail penyewaan terkait, atau layar Notifikasi jika rentalId tidak ada.
       const rentalId = response.notification.request.content.data?.rentalId;
 
       if (typeof rentalId === "string" && rentalId) {
@@ -217,6 +219,7 @@ export function PushNotificationProvider({
     const receivedSub = addNotificationReceivedListener((notification) => {
       const item = ubahKeRiwayatNotifikasi(notification, false);
       tambahKeRiwayat(item);
+      void batalkanPengingatDariPush(notification.request.content.data);
     });
 
     const responseSub = addNotificationResponseReceivedListener((response) => {

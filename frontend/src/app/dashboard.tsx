@@ -9,7 +9,6 @@ import {
   hitungDurasi,
   hitungTotalHarga,
 } from "@/features/penyewaan/utils/hitung";
-import { usePushNotifications } from "@/providers/PushNotificationContext";
 import { useRental } from "@/providers/RentalContext";
 import AsyncState from "@/shared/components/AsyncState";
 import { colors, styles } from "@/shared/constants/styles";
@@ -76,7 +75,6 @@ const labelStatus = (status: StatusTransaksi): string => {
 export default function Dashboard() {
   const router = useRouter();
   const navigation = useNavigation();
-  const { expoPushToken } = usePushNotifications();
   const {
     barang: daftarBarang,
     transaksi: daftarTransaksi,
@@ -141,7 +139,6 @@ export default function Dashboard() {
       const hasil = await ubahStatusTransaksi(
         transaksi.id,
         statusBaru,
-        expoPushToken,
       );
 
       if (!hasil.success) {

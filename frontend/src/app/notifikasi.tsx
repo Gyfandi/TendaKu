@@ -24,6 +24,7 @@ import {
 } from "@/features/notifications/services/pushNotificationService";
 import type { PushRegistrationStatus } from "@/features/notifications/types/pushNotification";
 import type { StatusTransaksi } from "@/features/penyewaan/types/transaksi";
+import { jadwalkanTesPengingat } from "@/features/penyewaan/services/localNotificationService";
 import { getStatusAktual } from "@/features/penyewaan/utils/hitung";
 import { usePushNotifications } from "@/providers/PushNotificationContext";
 import { useRental } from "@/providers/RentalContext";
@@ -236,6 +237,21 @@ export default function NotifikasiScreen() {
     }
   };
 
+  const handleTesPengingat = async () => {
+    try {
+      const terjadwal = await jadwalkanTesPengingat();
+      Alert.alert(
+        terjadwal ? "Pengingat Dijadwalkan" : "Izin Ditolak",
+        terjadwal
+          ? "Notifikasi muncul sekitar 10 detik lagi. Tutup aplikasi ke background untuk mengujinya."
+          : "Aktifkan izin notifikasi di pengaturan perangkat.",
+      );
+    } catch (error) {
+      console.warn("Gagal menjadwalkan tes pengingat:", error);
+      Alert.alert("Gagal", "Tes pengingat tidak dapat dijadwalkan.");
+    }
+  };
+
   const handleHapusRiwayat = () => {
     if (riwayatNotifikasi.length === 0) return;
 
@@ -367,6 +383,26 @@ export default function NotifikasiScreen() {
             ) : null}
           </View>
         </View>
+
+        {/* Uji notifikasi lokal terjadwal */}
+        {Platform.OS !== "web" && (
+          <View style={s.card}>
+            <Text style={s.cardTitle}>Uji Pengingat Lokal</Text>
+            <Text style={s.cardDescription}>
+              Jadwalkan notifikasi lokal yang muncul 10 detik lagi.
+            </Text>
+            <Pressable
+              onPress={() => void handleTesPengingat()}
+              style={({ pressed }) => [
+                s.primaryButton,
+                pressed && s.buttonDisabled,
+              ]}
+            >
+              <Ionicons name="alarm-outline" size={19} color={colors.white} />
+              <Text style={s.primaryButtonText}>Tes Pengingat (10 Detik)</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* Pratinjau & Uji Push Notification */}
         <View style={s.card}>

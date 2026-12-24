@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624347509725",
+    "project_id": "tendaku-3f2e1",
+    "storage_bucket": "tendaku-3f2e1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624347509725:android:d5623f1401f7e1b3743c34",
+        "android_client_info": {
+          "package_name": "com.gyfandi.TendaKu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4LWKV1zrOS19rHeu7x5YOjrEl2AZWqzc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
