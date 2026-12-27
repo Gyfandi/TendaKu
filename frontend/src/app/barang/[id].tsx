@@ -1,7 +1,6 @@
-
 import { useAuth } from "@/features/auth/AuthContext";
 import { useRental } from "@/providers/RentalContext";
-import { colors } from "@/shared/constants/styles";
+import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -65,7 +64,7 @@ export default function DetailBarangScreen() {
 
   if (isLoading || isInitializing) {
     return (
-      <SafeAreaView style={s.center}>
+      <SafeAreaView style={s.center} edges={["bottom"]}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={s.loadingText}>Memuat detail barang...</Text>
       </SafeAreaView>
@@ -74,12 +73,14 @@ export default function DetailBarangScreen() {
 
   if (!Number.isInteger(idBarang) || !barangDipilih) {
     return (
-      <SafeAreaView style={s.center}>
-        <Ionicons
-          name="alert-circle-outline"
-          size={52}
-          color={colors.danger}
-        />
+      <SafeAreaView style={s.center} edges={["bottom"]}>
+        <View style={s.notFoundIcon}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={36}
+            color={colors.danger}
+          />
+        </View>
         <Text style={s.notFoundTitle}>Barang tidak ditemukan</Text>
         <Text style={s.description}>
           Barang yang kamu cari tidak tersedia.
@@ -87,8 +88,13 @@ export default function DetailBarangScreen() {
 
         <Pressable
           onPress={() => router.back()}
-          style={s.primaryButton}
+          style={({ pressed }) => [
+            s.primaryButton,
+            s.notFoundButton,
+            pressed && { opacity: 0.85 },
+          ]}
         >
+          <Ionicons name="arrow-back" size={18} color={colors.white} />
           <Text style={s.primaryButtonText}>Kembali</Text>
         </Pressable>
       </SafeAreaView>
@@ -98,46 +104,48 @@ export default function DetailBarangScreen() {
   const tersedia = barangDipilih.stok > 0;
 
   return (
-    <SafeAreaView style={s.container}>
+    <SafeAreaView style={s.container} edges={["bottom"]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.content}
       >
         <Pressable
           onPress={() => router.back()}
-          style={s.backButton}
+          style={({ pressed }) => [s.backButton, pressed && { opacity: 0.72 }]}
         >
           <Ionicons
             name="arrow-back"
-            size={22}
-            color={colors.text}
+            size={18}
+            color={colors.primary}
           />
           <Text style={s.backText}>Kembali</Text>
         </Pressable>
 
-        <Image
-          source={
-            typeof barangDipilih.image === "string"
-              ? { uri: barangDipilih.image }
-              : barangDipilih.image
-          }
-          style={s.image}
-          resizeMode="cover"
-        />
+        <View style={s.imageCard}>
+          <Image
+            source={
+              typeof barangDipilih.image === "string"
+                ? { uri: barangDipilih.image }
+                : barangDipilih.image
+            }
+            style={s.image}
+            resizeMode="cover"
+          />
+        </View>
 
-        <View style={s.infoContainer}>
+        <View style={s.infoCard}>
           <View style={s.categoryRow}>
-            <Text style={s.category}>
-              {barangDipilih.kategori}
-            </Text>
+            <View style={s.categoryChip}>
+              <Text style={s.category}>{barangDipilih.kategori}</Text>
+            </View>
 
             <View
               style={[
                 s.statusBadge,
                 {
                   backgroundColor: tersedia
-                    ? "#E7F5EC"
-                    : "#FDECEC",
+                    ? colors.successLight
+                    : colors.dangerLight,
                 },
               ]}
             >
@@ -177,27 +185,29 @@ export default function DetailBarangScreen() {
 
           <Text style={s.sectionTitle}>Informasi Barang</Text>
 
-          <View style={s.detailRow}>
-            <Ionicons
-              name="cube-outline"
-              size={21}
-              color={colors.primary}
-            />
-            <View>
+          <View style={s.specGrid}>
+            <View style={s.specItem}>
+              <View style={s.specIcon}>
+                <Ionicons
+                  name="cube-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+              </View>
               <Text style={s.detailLabel}>Stok tersedia</Text>
               <Text style={s.detailValue}>
                 {barangDipilih.stok} unit
               </Text>
             </View>
-          </View>
 
-          <View style={s.detailRow}>
-            <Ionicons
-              name="pricetag-outline"
-              size={21}
-              color={colors.primary}
-            />
-            <View>
+            <View style={s.specItem}>
+              <View style={s.specIcon}>
+                <Ionicons
+                  name="pricetag-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+              </View>
               <Text style={s.detailLabel}>Harga sewa</Text>
               <Text style={s.detailValue}>
                 {formatRupiah(barangDipilih.hargaPerHari)} / hari
@@ -210,7 +220,10 @@ export default function DetailBarangScreen() {
           {isAdmin ? (
             <Pressable
               onPress={handleEdit}
-              style={s.primaryButton}
+              style={({ pressed }) => [
+                s.primaryButton,
+                pressed && { opacity: 0.85 },
+              ]}
             >
               <Ionicons
                 name="create-outline"
@@ -225,9 +238,10 @@ export default function DetailBarangScreen() {
             <Pressable
               onPress={handleSewa}
               disabled={!tersedia}
-              style={[
+              style={({ pressed }) => [
                 s.primaryButton,
                 !tersedia && s.disabledButton,
+                pressed && tersedia && { opacity: 0.85 },
               ]}
             >
               <Ionicons
@@ -256,6 +270,9 @@ const s = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: "100%",
+    maxWidth: maxContentWidth,
+    alignSelf: "center",
     padding: 20,
     paddingBottom: 40,
   },
@@ -269,43 +286,72 @@ const s = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: "600",
   },
   backButton: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
-    gap: 8,
+    alignSelf: "flex-start",
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 14,
+    gap: 6,
   },
   backText: {
-    fontSize: 15,
-    color: colors.text,
-    fontWeight: "600",
+    fontSize: 13,
+    color: colors.primary,
+    fontWeight: "700",
+  },
+  imageCard: {
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...cardShadow,
   },
   image: {
     width: "100%",
-    height: 260,
-    borderRadius: 18,
-    backgroundColor: colors.border,
+    height: 270,
   },
-  infoContainer: {
-    marginTop: 20,
+  infoCard: {
+    marginTop: 16,
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 20,
+    ...cardShadow,
   },
   categoryRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 10,
+  },
+  categoryChip: {
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
   },
   category: {
-    fontSize: 13,
+    fontSize: 11,
     color: colors.primary,
-    fontWeight: "700",
+    fontWeight: "800",
     textTransform: "uppercase",
+    letterSpacing: 0.6,
   },
   statusBadge: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 20,
     gap: 6,
   },
@@ -316,51 +362,68 @@ const s = StyleSheet.create({
   },
   statusText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   name: {
-    fontSize: 25,
-    fontWeight: "800",
+    fontSize: 24,
+    fontWeight: "900",
     color: colors.text,
     marginTop: 14,
+    lineHeight: 30,
   },
   price: {
-    fontSize: 21,
-    fontWeight: "800",
+    fontSize: 22,
+    fontWeight: "900",
     color: colors.primary,
     marginTop: 8,
   },
   perDay: {
     fontSize: 14,
-    fontWeight: "400",
+    fontWeight: "500",
     color: colors.textSecondary,
   },
   divider: {
     height: 1,
     backgroundColor: colors.border,
-    marginVertical: 22,
+    marginVertical: 18,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "800",
     color: colors.text,
-    marginBottom: 18,
+    marginBottom: 14,
   },
-  detailRow: {
+  specGrid: {
     flexDirection: "row",
+    gap: 12,
+  },
+  specItem: {
+    flex: 1,
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+  },
+  specIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: colors.white,
     alignItems: "center",
-    gap: 14,
-    marginBottom: 18,
+    justifyContent: "center",
+    marginBottom: 10,
   },
   detailLabel: {
     fontSize: 12,
     color: colors.textSecondary,
+    fontWeight: "600",
   },
   detailValue: {
-    fontSize: 15,
+    fontSize: 14,
     color: colors.text,
-    fontWeight: "700",
-    marginTop: 3,
+    fontWeight: "800",
+    marginTop: 4,
   },
   primaryButton: {
     minHeight: 52,
@@ -370,26 +433,39 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
   primaryButtonText: {
     color: colors.white,
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   disabledButton: {
     backgroundColor: colors.textSecondary,
-    opacity: 0.7,
+    opacity: 0.65,
+  },
+  notFoundIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    backgroundColor: colors.dangerLight,
+    alignItems: "center",
+    justifyContent: "center",
   },
   notFoundTitle: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: "800",
     color: colors.text,
-    marginTop: 12,
+    marginTop: 14,
   },
   description: {
     color: colors.textSecondary,
+    fontSize: 13,
     marginTop: 6,
     textAlign: "center",
+  },
+  notFoundButton: {
+    marginTop: 20,
+    minWidth: 160,
   },
 });

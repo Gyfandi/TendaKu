@@ -22,7 +22,7 @@ import {
   cekIzinLokasi,
 } from "@/features/location/services/locationService";
 import type { LokasiPengambilan } from "@/features/location/types/lokasi";
-import { colors } from "@/shared/constants/styles";
+import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 
 function formatTanggal(iso: string): string {
   const tanggal = new Date(iso);
@@ -82,10 +82,23 @@ export default function LocationScreen() {
 
   return (
     <SafeAreaView style={gaya.container} edges={["bottom"]}>
-      <ScrollView contentContainerStyle={gaya.content}>
+      <ScrollView
+        contentContainerStyle={gaya.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={gaya.header}>
+          <Text style={gaya.eyebrow}>TITIK PENGAMBILAN</Text>
+          <Text style={gaya.pageTitle}>Lokasi Pengambilan</Text>
+          <Text style={gaya.pageSubtitle}>
+            Catat koordinat GPS dan alamat sebagai bukti pengambilan barang.
+          </Text>
+        </View>
+
         <View style={gaya.kartu}>
-          <View style={gaya.ikonBulat}>
-            <Ionicons name="location" size={32} color={colors.primary} />
+          <View style={gaya.ikonRing}>
+            <View style={gaya.ikonBulat}>
+              <Ionicons name="location" size={30} color={colors.primary} />
+            </View>
           </View>
           <Text style={gaya.judul}>Lokasi Pengambilan Barang</Text>
           <Text style={gaya.deskripsi}>
@@ -93,7 +106,11 @@ export default function LocationScreen() {
           </Text>
 
           <Pressable
-            style={[gaya.tombol, isLoading && gaya.tombolNonaktif]}
+            style={({ pressed }) => [
+              gaya.tombol,
+              isLoading && gaya.tombolNonaktif,
+              pressed && !isLoading && { opacity: 0.85 },
+            ]}
             onPress={handleAmbilLokasi}
             disabled={isLoading}
           >
@@ -110,38 +127,110 @@ export default function LocationScreen() {
 
         {pesanGagal ? (
           <View style={gaya.kartuGagal}>
-            <Text style={gaya.teksGagal}>{pesanGagal}</Text>
-            <Pressable onPress={handleBukaPengaturan}>
-              <Text style={gaya.linkPengaturan}>Buka pengaturan</Text>
-            </Pressable>
+            <Ionicons
+              name="alert-circle-outline"
+              size={22}
+              color={colors.danger}
+            />
+            <View style={gaya.gagalCopy}>
+              <Text style={gaya.teksGagal}>{pesanGagal}</Text>
+              <Pressable
+                onPress={handleBukaPengaturan}
+                style={({ pressed }) => [
+                  gaya.pengaturanBtn,
+                  pressed && { opacity: 0.72 },
+                ]}
+              >
+                <Ionicons
+                  name="settings-outline"
+                  size={15}
+                  color={colors.primary}
+                />
+                <Text style={gaya.linkPengaturan}>Buka pengaturan</Text>
+              </Pressable>
+            </View>
           </View>
         ) : null}
 
         {lokasi ? (
           <View style={gaya.kartu}>
-            <Text style={gaya.judulHasil}>Lokasi Tercatat</Text>
+            <View style={gaya.hasilHeader}>
+              <Ionicons
+                name="checkmark-circle"
+                size={20}
+                color={colors.success}
+              />
+              <Text style={gaya.judulHasil}>Lokasi Tercatat</Text>
+            </View>
 
-            <Text style={gaya.label}>Alamat</Text>
-            <Text style={gaya.nilai}>
-              {lokasi.alamat ?? "Alamat tidak tersedia"}
-            </Text>
+            <View style={gaya.resultRow}>
+              <View style={gaya.rowIconWrap}>
+                <Ionicons name="map-outline" size={18} color={colors.primary} />
+              </View>
+              <View style={gaya.rowCopy}>
+                <Text style={gaya.label}>Alamat</Text>
+                <Text style={gaya.nilai}>
+                  {lokasi.alamat ?? "Alamat tidak tersedia"}
+                </Text>
+              </View>
+            </View>
 
-            <Text style={gaya.label}>Koordinat</Text>
-            <Text style={gaya.nilai}>
-              {lokasi.latitude.toFixed(6)}, {lokasi.longitude.toFixed(6)}
-            </Text>
+            <View style={gaya.separator} />
+
+            <View style={gaya.resultRow}>
+              <View style={gaya.rowIconWrap}>
+                <Ionicons
+                  name="compass-outline"
+                  size={18}
+                  color={colors.primary}
+                />
+              </View>
+              <View style={gaya.rowCopy}>
+                <Text style={gaya.label}>Koordinat</Text>
+                <Text selectable style={gaya.nilai}>
+                  {lokasi.latitude.toFixed(6)}, {lokasi.longitude.toFixed(6)}
+                </Text>
+              </View>
+            </View>
 
             {lokasi.akurasi !== undefined ? (
               <>
-                <Text style={gaya.label}>Akurasi</Text>
-                <Text style={gaya.nilai}>
-                  ± {Math.round(lokasi.akurasi)} meter
-                </Text>
+                <View style={gaya.separator} />
+                <View style={gaya.resultRow}>
+                  <View style={gaya.rowIconWrap}>
+                    <Ionicons
+                      name="locate-outline"
+                      size={18}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View style={gaya.rowCopy}>
+                    <Text style={gaya.label}>Akurasi</Text>
+                    <Text style={gaya.nilai}>
+                      ± {Math.round(lokasi.akurasi)} meter
+                    </Text>
+                  </View>
+                </View>
               </>
             ) : null}
 
-            <Text style={gaya.label}>Diambil pada</Text>
-            <Text style={gaya.nilai}>{formatTanggal(lokasi.diambilPada)}</Text>
+            <View style={gaya.separator} />
+
+            <View style={gaya.resultRow}>
+              <View style={gaya.rowIconWrap}>
+                <Ionicons
+                  name="time-outline"
+                  size={18}
+                  color={colors.primary}
+                />
+              </View>
+              <View style={gaya.rowCopy}>
+                <Text style={gaya.label}>Diambil pada</Text>
+                <Text style={gaya.nilai}>
+                  {formatTanggal(lokasi.diambilPada)}
+                </Text>
+              </View>
+            </View>
           </View>
         ) : null}
       </ScrollView>
@@ -151,74 +240,164 @@ export default function LocationScreen() {
 
 const gaya = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, gap: 16 },
+  content: {
+    width: "100%",
+    maxWidth: maxContentWidth,
+    alignSelf: "center",
+    padding: 20,
+    paddingBottom: 40,
+    gap: 16,
+  },
+  header: {
+    marginBottom: 4,
+  },
+  eyebrow: {
+    color: colors.success,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.8,
+  },
+  pageTitle: {
+    color: colors.text,
+    fontSize: 26,
+    fontWeight: "900",
+    marginTop: 6,
+    letterSpacing: -0.4,
+  },
+  pageSubtitle: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 6,
+  },
   kartu: {
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 20,
+    ...cardShadow,
   },
-  ikonBulat: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  ikonRing: {
+    width: 78,
+    height: 78,
+    borderRadius: 26,
     backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
-    marginBottom: 12,
+    marginBottom: 14,
+  },
+  ikonBulat: {
+    width: 60,
+    height: 60,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
   },
   judul: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "800",
     color: colors.text,
     textAlign: "center",
   },
   deskripsi: {
     marginTop: 6,
-    marginBottom: 16,
-    fontSize: 14,
+    marginBottom: 18,
+    fontSize: 13,
     lineHeight: 20,
     color: colors.textSecondary,
     textAlign: "center",
   },
   tombol: {
-    height: 50,
+    minHeight: 52,
     borderRadius: 14,
     backgroundColor: colors.primary,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    paddingHorizontal: 18,
   },
   tombolNonaktif: { opacity: 0.6 },
-  teksTombol: { color: colors.white, fontSize: 15, fontWeight: "700" },
+  teksTombol: { color: colors.white, fontSize: 15, fontWeight: "800" },
   kartuGagal: {
-    backgroundColor: colors.white,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    backgroundColor: colors.dangerLight,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.danger,
-    padding: 16,
+    borderColor: colors.dangerBorder,
+    padding: 15,
+  },
+  gagalCopy: {
+    flex: 1,
     gap: 8,
   },
-  teksGagal: { color: colors.danger, fontSize: 14, lineHeight: 20 },
+  teksGagal: {
+    color: colors.dangerDark,
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: "600",
+  },
+  pengaturanBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 5,
+    paddingVertical: 4,
+  },
   linkPengaturan: {
     color: colors.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "800",
+  },
+  hasilHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
   },
   judulHasil: {
     fontSize: 16,
     fontWeight: "800",
     color: colors.success,
-    marginBottom: 8,
+  },
+  resultRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingVertical: 10,
+  },
+  rowIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowCopy: {
+    flex: 1,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: colors.border,
   },
   label: {
-    marginTop: 10,
     fontSize: 12,
     fontWeight: "600",
     color: colors.textSecondary,
   },
-  nilai: { marginTop: 2, fontSize: 15, color: colors.text, lineHeight: 21 },
+  nilai: {
+    marginTop: 2,
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.text,
+    lineHeight: 20,
+  },
 });

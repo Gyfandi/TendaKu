@@ -15,13 +15,18 @@ export default function PenyewaanScreen() {
 
   if (!barang) {
     return (
-      <SafeAreaView style={s.container}>
-        <Pressable onPress={() => router.back()} style={s.backButton}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
+      <SafeAreaView style={s.container} edges={["bottom"]}>
+        <Pressable
+          onPress={() => router.back()}
+          style={({ pressed }) => [s.backButton, pressed && { opacity: 0.72 }]}
+        >
+          <Ionicons name="arrow-back" size={18} color={colors.primary} />
           <Text style={s.backText}>Kembali</Text>
         </Pressable>
         <View style={s.center}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.danger} />
+          <View style={s.emptyIcon}>
+            <Ionicons name="alert-circle-outline" size={34} color={colors.danger} />
+          </View>
           <Text style={s.title}>Barang tidak ditemukan</Text>
           <Text style={s.muted}>Pilih barang dari daftar terlebih dahulu.</Text>
         </View>
@@ -43,17 +48,24 @@ export default function PenyewaanScreen() {
   };
 
   return (
-    <SafeAreaView style={s.container}>
+    <SafeAreaView style={s.container} edges={["bottom"]}>
       <ScrollView
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Pressable onPress={() => router.back()} style={s.backButtonInline}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
+        <Pressable
+          onPress={() => router.back()}
+          style={({ pressed }) => [
+            s.backButtonInline,
+            pressed && { opacity: 0.72 },
+          ]}
+        >
+          <Ionicons name="arrow-back" size={18} color={colors.primary} />
           <Text style={s.backText}>Kembali ke detail</Text>
         </Pressable>
 
+        <Text style={s.eyebrow}>TRANSAKSI RENTAL</Text>
         <Text style={s.title}>Form Penyewaan</Text>
 
         <RentalForm barang={barang} onSubmit={handleSubmit} />

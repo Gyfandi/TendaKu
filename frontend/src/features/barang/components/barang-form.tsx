@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -12,7 +11,10 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import type { Barang, DataBarangBaru } from "@/features/barang/types/barang";
+import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 
 interface BarangFormProps {
   initialBarang?: Barang;
@@ -95,164 +97,233 @@ export default function BarangForm({
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            {initialBarang ? "Edit Barang" : "Tambah Barang"}
-          </Text>
-          <Text style={styles.subtitle}>
-            Lengkapi informasi barang rental TendaKu.
-          </Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <Text style={styles.eyebrow}>MANAJEMEN INVENTARIS</Text>
+            <Text style={styles.title}>
+              {initialBarang ? "Edit Barang" : "Tambah Barang"}
+            </Text>
+            <Text style={styles.subtitle}>
+              Lengkapi informasi perlengkapan rental TendaKu.
+            </Text>
+          </View>
 
-        <View style={styles.form}>
-          <Text style={styles.label}>Nama Barang *</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: Tenda Dome 4 Person"
-            value={nama}
-            onChangeText={setNama}
-            editable={!loading}
-          />
+          <View style={styles.form}>
+            <Text style={[styles.label, styles.firstLabel]}>Nama Barang *</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Contoh: Tenda Dome 4 Person"
+              placeholderTextColor={colors.placeholder}
+              value={nama}
+              onChangeText={setNama}
+              editable={!loading}
+            />
 
-          <Text style={styles.label}>Kategori *</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: Tenda, Carrier, Camping"
-            value={kategori}
-            onChangeText={setKategori}
-            editable={!loading}
-          />
+            <Text style={styles.label}>Kategori *</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Contoh: Tenda, Carrier, Camping"
+              placeholderTextColor={colors.placeholder}
+              value={kategori}
+              onChangeText={setKategori}
+              editable={!loading}
+            />
 
-          <Text style={styles.label}>Harga per Hari (Rp) *</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: 75000"
-            value={harga}
-            onChangeText={setHarga}
-            keyboardType="number-pad"
-            editable={!loading}
-          />
+            <View style={styles.rowFields}>
+              <View style={styles.halfField}>
+                <Text style={styles.label}>Harga / Hari (Rp) *</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="75000"
+                  placeholderTextColor={colors.placeholder}
+                  value={harga}
+                  onChangeText={setHarga}
+                  keyboardType="number-pad"
+                  editable={!loading}
+                />
+              </View>
 
-          <Text style={styles.label}>Stok Barang *</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: 5"
-            value={stok}
-            onChangeText={setStok}
-            keyboardType="number-pad"
-            editable={!loading}
-          />
+              <View style={styles.halfField}>
+                <Text style={styles.label}>Stok Barang *</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="5"
+                  placeholderTextColor={colors.placeholder}
+                  value={stok}
+                  onChangeText={setStok}
+                  keyboardType="number-pad"
+                  editable={!loading}
+                />
+              </View>
+            </View>
 
-          <Text style={styles.label}>URL Gambar (Opsional)</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="https://contoh.com/gambar.jpg"
-            value={imageUrl}
-            onChangeText={setImageUrl}
-            autoCapitalize="none"
-            keyboardType="url"
-            editable={!loading}
-          />
+            <Text style={styles.label}>URL Gambar (Opsional)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="https://contoh.com/gambar.jpg"
+              placeholderTextColor={colors.placeholder}
+              value={imageUrl}
+              onChangeText={setImageUrl}
+              autoCapitalize="none"
+              keyboardType="url"
+              editable={!loading}
+            />
 
-          <Text style={styles.helper}>
-            Kosongkan URL gambar untuk menggunakan gambar lokal jika tersedia.
-          </Text>
-
-          <Pressable
-            style={[
-              styles.submitButton,
-              loading && styles.disabledButton,
-            ]}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.submitText}>
-                {initialBarang ? "Simpan Perubahan" : "Tambah Barang"}
+            <View style={styles.helperBox}>
+              <Ionicons
+                name="information-circle-outline"
+                size={18}
+                color={colors.primary}
+              />
+              <Text style={styles.helper}>
+                Kosongkan URL gambar untuk menggunakan gambar lokal jika tersedia.
               </Text>
-            )}
-          </Pressable>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            </View>
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.submitButton,
+                loading && styles.disabledButton,
+                pressed && !loading && { opacity: 0.85 },
+              ]}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <>
+                  <Ionicons
+                    name={initialBarang ? "save-outline" : "add-circle-outline"}
+                    size={19}
+                    color={colors.white}
+                  />
+                  <Text style={styles.submitText}>
+                    {initialBarang ? "Simpan Perubahan" : "Tambah Barang"}
+                  </Text>
+                </>
+              )}
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: colors.background,
   },
   content: {
+    width: "100%",
+    maxWidth: maxContentWidth,
+    alignSelf: "center",
     padding: 20,
     paddingBottom: 40,
   },
   header: {
-    marginBottom: 24,
+    marginBottom: 20,
+  },
+  eyebrow: {
+    color: colors.success,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.8,
+    marginBottom: 6,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#1E293B",
+    fontSize: 26,
+    fontWeight: "900",
+    color: colors.text,
+    letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 14,
-    color: "#64748B",
+    fontSize: 13,
+    color: colors.textSecondary,
     marginTop: 6,
+    lineHeight: 19,
   },
   form: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     padding: 20,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
+    ...cardShadow,
   },
   label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#334155",
-    marginBottom: 8,
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.text,
+    marginBottom: 7,
     marginTop: 16,
   },
+  firstLabel: {
+    marginTop: 0,
+  },
+  rowFields: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  halfField: {
+    flex: 1,
+  },
   input: {
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    color: "#1E293B",
-    backgroundColor: "#FFFFFF",
+    color: colors.text,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  helperBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
   },
   helper: {
+    flex: 1,
     fontSize: 12,
-    color: "#64748B",
-    marginTop: 8,
-    lineHeight: 18,
+    color: colors.primaryDark,
+    lineHeight: 17,
   },
   submitButton: {
-    backgroundColor: "#155E75",
-    padding: 15,
-    borderRadius: 10,
+    minHeight: 52,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 18,
+    borderRadius: 14,
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 28,
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 22,
   },
   disabledButton: {
     opacity: 0.6,
   },
   submitText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
+    color: colors.white,
+    fontWeight: "800",
     fontSize: 15,
   },
 });

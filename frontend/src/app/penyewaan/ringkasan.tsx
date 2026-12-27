@@ -56,11 +56,16 @@ export default function RingkasanTransaksiScreen() {
 
   if (!dataValid || !barang) {
     return (
-      <SafeAreaView style={s.container}>
+      <SafeAreaView style={s.container} edges={["bottom"]}>
         <View style={s.center}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.danger} />
+          <View style={s.emptyIcon}>
+            <Ionicons name="alert-circle-outline" size={34} color={colors.danger} />
+          </View>
           <Text style={s.title}>Data transaksi tidak lengkap</Text>
-          <Pressable onPress={() => router.replace("/")} style={s.button}>
+          <Pressable
+            onPress={() => router.replace("/")}
+            style={({ pressed }) => [s.button, pressed && { opacity: 0.85 }]}
+          >
             <Text style={s.buttonText}>Kembali ke daftar barang</Text>
           </Pressable>
         </View>
@@ -114,39 +119,66 @@ export default function RingkasanTransaksiScreen() {
   };
 
   return (
-    <SafeAreaView style={s.container}>
+    <SafeAreaView style={s.container} edges={["bottom"]}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={() => router.back()} style={s.backButtonInline}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
+        <Pressable
+          onPress={() => router.back()}
+          style={({ pressed }) => [
+            s.backButtonInline,
+            pressed && { opacity: 0.72 },
+          ]}
+        >
+          <Ionicons name="arrow-back" size={18} color={colors.primary} />
           <Text style={s.backText}>Ubah data</Text>
         </Pressable>
 
+        <Text style={s.eyebrow}>KONFIRMASI PESANAN</Text>
         <Text style={s.title}>Ringkasan Transaksi</Text>
-        <Text style={s.muted}>Periksa kembali sebelum menyelesaikan.</Text>
+        <Text style={[s.muted, { marginTop: 4, marginBottom: 4 }]}>
+          Periksa kembali detail pesanan sebelum menyelesaikan.
+        </Text>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>Penyewa</Text>
+          <View style={s.cardHeaderRow}>
+            <Ionicons name="person-outline" size={18} color={colors.primary} />
+            <Text style={s.cardTitle}>Penyewa</Text>
+          </View>
           <Row label="Nama" value={penyewa} />
           <Row label="Tanggal pinjam" value={tanggalPinjam} />
           <Row label="Tanggal kembali" value={tanggalKembali} />
-          <Row label="Durasi" value={`${durasi} hari`} />
+          <View style={[s.row, { borderBottomWidth: 0 }]}>
+            <Text style={s.rowLabel}>Durasi</Text>
+            <Text style={s.rowValue}>{durasi} hari</Text>
+          </View>
         </View>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>Barang</Text>
+          <View style={s.cardHeaderRow}>
+            <Ionicons name="cube-outline" size={18} color={colors.primary} />
+            <Text style={s.cardTitle}>Barang</Text>
+          </View>
           <Row label="Nama barang" value={barang.nama} />
           <Row label="Kategori" value={barang.kategori} />
           <Row label="Harga per hari" value={formatRupiah(barang.hargaPerHari)} />
-          <Row label="Jumlah" value={`${jumlahUnit} unit`} />
+          <View style={[s.row, { borderBottomWidth: 0 }]}>
+            <Text style={s.rowLabel}>Jumlah</Text>
+            <Text style={s.rowValue}>{jumlahUnit} unit</Text>
+          </View>
         </View>
 
         <View style={s.card}>
-          <Text style={s.cardTitle}>Rincian Biaya</Text>
+          <View style={s.cardHeaderRow}>
+            <Ionicons name="receipt-outline" size={18} color={colors.primary} />
+            <Text style={s.cardTitle}>Rincian Biaya</Text>
+          </View>
           <Row
             label={`${formatRupiah(barang.hargaPerHari)} x ${jumlahUnit} unit`}
             value={formatRupiah(subtotalPerHari)}
           />
-          <Row label={`x ${durasi} hari`} value={formatRupiah(total)} />
+          <View style={[s.row, { borderBottomWidth: 0 }]}>
+            <Text style={s.rowLabel}>{`x ${durasi} hari`}</Text>
+            <Text style={s.rowValue}>{formatRupiah(total)}</Text>
+          </View>
           <View style={s.grandTotalRow}>
             <Text style={s.grandTotalLabel}>Total</Text>
             <Text style={s.grandTotalValue}>{formatRupiah(total)}</Text>
@@ -154,9 +186,12 @@ export default function RingkasanTransaksiScreen() {
         </View>
 
         {gagal && (
-          <Text style={[s.muted, { color: colors.danger, marginTop: 16 }]}>
-            Stok tidak mencukupi. Kembali dan kurangi jumlah.
-          </Text>
+          <View style={s.errorBanner}>
+            <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+            <Text style={s.error}>
+              Stok tidak mencukupi. Kembali dan kurangi jumlah.
+            </Text>
+          </View>
         )}
 
         <Pressable
@@ -164,10 +199,10 @@ export default function RingkasanTransaksiScreen() {
           disabled={tersimpan}
           style={({ pressed }) => [
             s.button,
-            { opacity: tersimpan ? 0.5 : pressed ? 0.8 : 1 },
+            { opacity: tersimpan ? 0.5 : pressed ? 0.85 : 1 },
           ]}
         >
-          <Ionicons name="checkmark-circle-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="checkmark-circle-outline" size={20} color={colors.white} />
           <Text style={s.buttonText}>Selesai</Text>
         </Pressable>
       </ScrollView>

@@ -41,13 +41,15 @@ export default function AsyncState({
   if (error) {
     return (
       <View style={wrapper}>
-        <Ionicons name="alert-circle-outline" size={44} color={colors.danger} />
+        <View style={s.iconWrap}>
+          <Ionicons name="alert-circle-outline" size={32} color={colors.danger} />
+        </View>
         <Text style={s.errorTitle}>Data gagal dimuat</Text>
         <Text style={s.errorText}>{error}</Text>
         {onRetry && (
           <Pressable
             onPress={onRetry}
-            style={({ pressed }) => [s.retryButton, pressed && { opacity: 0.8 }]}
+            style={({ pressed }) => [s.retryButton, pressed && { opacity: 0.82 }]}
           >
             <Ionicons name="refresh" size={16} color={colors.white} />
             <Text style={s.retryText}>Coba lagi</Text>

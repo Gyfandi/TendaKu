@@ -28,7 +28,7 @@ import { jadwalkanTesPengingat } from "@/features/penyewaan/services/localNotifi
 import { getStatusAktual } from "@/features/penyewaan/utils/hitung";
 import { usePushNotifications } from "@/providers/PushNotificationContext";
 import { useRental } from "@/providers/RentalContext";
-import { colors } from "@/shared/constants/styles";
+import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 
 function formatWaktu(iso: string): string {
   const date = new Date(iso);
@@ -111,11 +111,11 @@ function getInfoStatusRegistrasi(status: PushRegistrationStatus): {
 }
 
 function warnaBadgeStatus(status: StatusTransaksi): string {
-  if (status === "menunggu") return "#D97706";
-  if (status === "dikonfirmasi") return "#2563EB";
+  if (status === "menunggu") return colors.warningSolid;
+  if (status === "dikonfirmasi") return colors.infoSolid;
   if (status === "terlambat") return colors.danger;
   if (status === "dikembalikan") return colors.textSecondary;
-  if (status === "dibatalkan") return "#991B1B";
+  if (status === "dibatalkan") return colors.dangerDark;
   return colors.success;
 }
 
@@ -624,6 +624,9 @@ const s = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: "100%",
+    maxWidth: maxContentWidth,
+    alignSelf: "center",
     padding: 20,
     paddingBottom: 40,
     gap: 16,
@@ -634,14 +637,15 @@ const s = StyleSheet.create({
   eyebrow: {
     color: colors.success,
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 2,
+    fontWeight: "800",
+    letterSpacing: 1.8,
   },
   title: {
     color: colors.text,
     fontSize: 26,
     fontWeight: "900",
     marginTop: 6,
+    letterSpacing: -0.4,
   },
   subtitle: {
     color: colors.textSecondary,
@@ -656,6 +660,7 @@ const s = StyleSheet.create({
     borderColor: colors.border,
     padding: 18,
     gap: 12,
+    ...cardShadow,
   },
   cardHeaderRow: {
     flexDirection: "row",
@@ -719,14 +724,16 @@ const s = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
   },
   secondaryButton: {
     flex: 1,
-    minHeight: 42,
+    minWidth: 130,
+    minHeight: 44,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: colors.primaryBorder,
     backgroundColor: colors.primaryLight,
     flexDirection: "row",
     alignItems: "center",
@@ -804,12 +811,12 @@ const s = StyleSheet.create({
     backgroundColor: colors.primaryLight,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#B7DFC5",
+    borderColor: colors.primaryBorder,
     padding: 12,
   },
   feedbackBoxWarning: {
-    backgroundColor: "#FEF3C7",
-    borderColor: "#FDE68A",
+    backgroundColor: colors.warningLight,
+    borderColor: colors.warningBorder,
   },
   feedbackText: {
     flex: 1,
@@ -852,11 +859,12 @@ const s = StyleSheet.create({
   },
   rentalStatusCard: {
     backgroundColor: colors.white,
-    borderRadius: 15,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 14,
     gap: 6,
+    ...cardShadow,
   },
   rentalStatusTop: {
     flexDirection: "row",
@@ -892,6 +900,7 @@ const s = StyleSheet.create({
     paddingVertical: 30,
     paddingHorizontal: 22,
     alignItems: "center",
+    ...cardShadow,
   },
   emptyIcon: {
     width: 64,
@@ -919,11 +928,12 @@ const s = StyleSheet.create({
   },
   historyCard: {
     backgroundColor: colors.white,
-    borderRadius: 15,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 14,
     gap: 6,
+    ...cardShadow,
   },
   historyTopRow: {
     flexDirection: "row",

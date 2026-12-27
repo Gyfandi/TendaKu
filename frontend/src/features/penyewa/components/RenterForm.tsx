@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { renterStyles } from "@/features/penyewa/styles/renterStyles";
+import { colors } from "@/shared/constants/styles";
 
 interface RenterFormProps {
   onSave: (name: string, phone: string, address: string) => void;
@@ -27,12 +29,13 @@ export default function RenterForm({ onSave }: RenterFormProps) {
 
   return (
     <View style={renterStyles.formBox}>
-      <Text style={renterStyles.sectionTitle}>Tambah Penyewa</Text>
+      <Text style={renterStyles.formTitle}>Tambah Penyewa</Text>
 
       <Text style={renterStyles.label}>Nama</Text>
       <TextInput
         style={renterStyles.input}
-        placeholder="Masukkan nama"
+        placeholder="Masukkan nama penyewa"
+        placeholderTextColor={colors.placeholder}
         value={name}
         onChangeText={setName}
       />
@@ -41,6 +44,7 @@ export default function RenterForm({ onSave }: RenterFormProps) {
       <TextInput
         style={renterStyles.input}
         placeholder="08xxxxxxxxxx"
+        placeholderTextColor={colors.placeholder}
         keyboardType="phone-pad"
         value={phone}
         onChangeText={setPhone}
@@ -49,21 +53,24 @@ export default function RenterForm({ onSave }: RenterFormProps) {
       <Text style={renterStyles.label}>Alamat</Text>
       <TextInput
         style={renterStyles.input}
-        placeholder="Masukkan alamat"
+        placeholder="Masukkan alamat lengkap"
+        placeholderTextColor={colors.placeholder}
         value={address}
         onChangeText={setAddress}
       />
 
       {/* INLINE STYLE: warna tombol berubah jika form sudah terisi */}
-      <TouchableOpacity
-        style={[
+      <Pressable
+        style={({ pressed }) => [
           renterStyles.saveButton,
-          { backgroundColor: isFilled ? "#2E7D32" : "#9E9E9E" },
+          { backgroundColor: isFilled ? colors.primary : colors.textSecondary },
+          pressed && { opacity: 0.85 },
         ]}
         onPress={handleSave}
       >
+        <Ionicons name="person-add-outline" size={18} color={colors.white} />
         <Text style={renterStyles.saveButtonText}>Simpan</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }

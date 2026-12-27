@@ -47,11 +47,11 @@ const daftarFilter: { key: FilterStatus; label: string }[] = [
 ];
 
 const warnaStatus = (status: StatusTransaksi): string => {
-  if (status === "menunggu") return "#D97706";
-  if (status === "dikonfirmasi") return "#2563EB";
+  if (status === "menunggu") return colors.warningSolid;
+  if (status === "dikonfirmasi") return colors.infoSolid;
   if (status === "terlambat") return colors.danger;
   if (status === "dikembalikan") return colors.textSecondary;
-  if (status === "dibatalkan") return "#991B1B";
+  if (status === "dibatalkan") return colors.dangerDark;
   return colors.success;
 };
 
@@ -234,7 +234,7 @@ export default function Dashboard() {
       label: "Menunggu Konfirmasi",
       nilai: transaksiMenunggu.length,
       icon: "time",
-      warna: "#D97706",
+      warna: colors.warningSolid,
     },
     {
       id: "3",
@@ -255,7 +255,7 @@ export default function Dashboard() {
       label: "Transaksi Aktif",
       nilai: transaksiAktif.length,
       icon: "document-text",
-      warna: "#3B82F6",
+      warna: colors.infoSolid,
     },
     {
       id: "6",
@@ -280,8 +280,11 @@ export default function Dashboard() {
       }
     >
       <View style={styles.header}>
-        <Text style={styles.greeting}>Ringkasan rental & konfirmasi</Text>
+        <Text style={styles.eyebrow}>PANEL ADMINISTRATOR</Text>
         <Text style={styles.title}>Dashboard</Text>
+        <Text style={styles.subtitle}>
+          Ringkasan inventaris, status penyewaan, dan konfirmasi pesanan.
+        </Text>
       </View>
 
       <View style={dashboardStyles.statGrid}>
@@ -298,18 +301,28 @@ export default function Dashboard() {
 
       <View style={dashboardStyles.menuRow}>
         <Pressable
-          style={dashboardStyles.menuButton}
+          style={({ pressed }) => [
+            dashboardStyles.menuButton,
+            pressed && { opacity: 0.85 },
+          ]}
           onPress={() => router.push("/penyewa")}
         >
-          <Ionicons name="people" size={18} color={colors.white} />
+          <Ionicons name="people-outline" size={18} color={colors.white} />
           <Text style={dashboardStyles.menuText}>Penyewa</Text>
         </Pressable>
         <Pressable
-          style={dashboardStyles.menuButton}
+          style={({ pressed }) => [
+            dashboardStyles.menuButtonSecondary,
+            pressed && { opacity: 0.8 },
+          ]}
           onPress={() => router.push("/notifikasi")}
         >
-          <Ionicons name="notifications" size={18} color={colors.white} />
-          <Text style={dashboardStyles.menuText}>Push Notif</Text>
+          <Ionicons
+            name="notifications-outline"
+            size={18}
+            color={colors.primary}
+          />
+          <Text style={dashboardStyles.menuTextSecondary}>Push Notif</Text>
         </Pressable>
       </View>
 
@@ -327,7 +340,7 @@ export default function Dashboard() {
                 : "information-circle"
             }
             size={20}
-            color={statusFeedback.ok ? colors.success : "#B45309"}
+            color={statusFeedback.ok ? colors.success : colors.warning}
           />
           <Text style={dashboardStyles.feedbackText}>
             {statusFeedback.text}
@@ -337,9 +350,11 @@ export default function Dashboard() {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Daftar Transaksi</Text>
-        <Text style={styles.sectionLink}>
-          {transaksiTampil.length} transaksi
-        </Text>
+        <View style={dashboardStyles.countPill}>
+          <Text style={dashboardStyles.countPillText}>
+            {transaksiTampil.length} transaksi
+          </Text>
+        </View>
       </View>
 
       <ScrollView
@@ -353,7 +368,11 @@ export default function Dashboard() {
             <Pressable
               key={item.key}
               onPress={() => setFilter(item.key)}
-              style={[styles.categoryItem, active && styles.categoryItemActive]}
+              style={({ pressed }) => [
+                styles.categoryItem,
+                active && styles.categoryItemActive,
+                pressed && { opacity: 0.8 },
+              ]}
             >
               <Text
                 style={[
@@ -369,7 +388,19 @@ export default function Dashboard() {
       </ScrollView>
 
       {transaksiTampil.length === 0 && (
-        <Text style={styles.emptyText}>Tidak ada transaksi.</Text>
+        <View style={dashboardStyles.emptyCard}>
+          <View style={dashboardStyles.emptyIcon}>
+            <Ionicons
+              name="receipt-outline"
+              size={26}
+              color={colors.primary}
+            />
+          </View>
+          <Text style={dashboardStyles.emptyTitle}>Belum ada transaksi</Text>
+          <Text style={dashboardStyles.emptySubtitle}>
+            Tidak ada transaksi dengan filter status ini.
+          </Text>
+        </View>
       )}
 
       {transaksiTampil.map((t) => {
@@ -387,7 +418,9 @@ export default function Dashboard() {
         return (
           <View key={t.id} style={dashboardStyles.trxCard}>
             <View style={dashboardStyles.trxRow}>
-              <Text style={dashboardStyles.trxName}>{t.penyewa}</Text>
+              <Text style={dashboardStyles.trxName} numberOfLines={2}>
+                {t.penyewa}
+              </Text>
               <View
                 style={[
                   dashboardStyles.badge,
@@ -399,28 +432,45 @@ export default function Dashboard() {
                 </Text>
               </View>
             </View>
-            <Text style={dashboardStyles.trxDetail}>
-              {barang?.nama ?? `Barang #${t.barangId}`} x{t.jumlah} · {durasi}{" "}
-              hari
-            </Text>
-            <Text style={dashboardStyles.trxDetail}>
-              {t.tanggalPinjam} → {t.tanggalKembali}
-            </Text>
-            <Text style={dashboardStyles.trxTotal}>
-              Total: {formatRupiah(total)}
-            </Text>
-            {denda > 0 && (
-              <Text
-                style={{
-                  color: colors.danger,
-                  fontSize: 13,
-                  fontWeight: "700",
-                  marginTop: 4,
-                }}
-              >
-                Denda: {formatRupiah(denda)}
+            <View style={dashboardStyles.trxMetaRow}>
+              <Ionicons
+                name="cube-outline"
+                size={15}
+                color={colors.textSecondary}
+              />
+              <Text style={dashboardStyles.trxDetail}>
+                {barang?.nama ?? `Barang #${t.barangId}`} x{t.jumlah} · {durasi}{" "}
+                hari
               </Text>
+            </View>
+            <View style={dashboardStyles.trxMetaRow}>
+              <Ionicons
+                name="calendar-outline"
+                size={15}
+                color={colors.textSecondary}
+              />
+              <Text style={dashboardStyles.trxDetail}>
+                {t.tanggalPinjam} → {t.tanggalKembali}
+              </Text>
+            </View>
+            {denda > 0 && (
+              <View style={dashboardStyles.dendaBadge}>
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={14}
+                  color={colors.danger}
+                />
+                <Text style={dashboardStyles.dendaText}>
+                  Denda: {formatRupiah(denda)}
+                </Text>
+              </View>
             )}
+            <View style={dashboardStyles.trxPriceBar}>
+              <Text style={dashboardStyles.trxTotalLabel}>Total sewa</Text>
+              <Text style={dashboardStyles.trxTotal}>
+                {formatRupiah(total)}
+              </Text>
+            </View>
 
             {status === "menunggu" && (
               <View style={dashboardStyles.trxActions}>
@@ -554,7 +604,14 @@ export default function Dashboard() {
         );
       })}
 
-      <Pressable style={dashboardStyles.backButton} onPress={handleKembali}>
+      <Pressable
+        style={({ pressed }) => [
+          dashboardStyles.backButton,
+          pressed && { opacity: 0.78 },
+        ]}
+        onPress={handleKembali}
+      >
+        <Ionicons name="arrow-back" size={17} color={colors.primary} />
         <Text style={dashboardStyles.backText}>Kembali</Text>
       </Pressable>
 

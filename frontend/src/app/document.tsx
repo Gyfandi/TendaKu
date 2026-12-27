@@ -18,7 +18,7 @@ import {
     pickAndSaveDocument,
     type SavedDocument,
 } from "@/features/document/services/documentService";
-import { colors } from "@/shared/constants/styles";
+import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 
 export default function DocumentScreen() {
   const [documents, setDocuments] = useState<SavedDocument[]>([]);
@@ -265,7 +265,10 @@ export default function DocumentScreen() {
           <Pressable
             onPress={loadDocuments}
             accessibilityLabel="Muat ulang daftar dokumen"
-            style={styles.refreshButton}
+            style={({ pressed }) => [
+              styles.refreshButton,
+              pressed && { opacity: 0.72 },
+            ]}
           >
             <Ionicons name="refresh-outline" size={20} color={colors.primary} />
           </Pressable>
@@ -321,7 +324,10 @@ export default function DocumentScreen() {
                   onPress={() => handleDeleteDocument(document)}
                   disabled={deletingUri === document.uri}
                   accessibilityLabel={`Hapus ${document.name}`}
-                  style={styles.deleteButton}
+                  style={({ pressed }) => [
+                    styles.deleteButton,
+                    pressed && { opacity: 0.72 },
+                  ]}
                 >
                   {deletingUri === document.uri ? (
                     <ActivityIndicator color={colors.danger} />
@@ -348,33 +354,39 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: "100%",
+    maxWidth: maxContentWidth,
+    alignSelf: "center",
     padding: 20,
     paddingBottom: 40,
   },
   header: {
-    marginBottom: 22,
+    marginBottom: 20,
   },
   eyebrow: {
     color: colors.success,
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 2,
+    fontWeight: "800",
+    letterSpacing: 1.8,
   },
   title: {
     color: colors.text,
-    fontSize: 27,
+    fontSize: 26,
     fontWeight: "900",
-    marginTop: 7,
+    marginTop: 6,
+    letterSpacing: -0.4,
   },
   subtitle: {
     color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 20,
-    marginTop: 7,
+    marginTop: 6,
   },
   infoCard: {
     backgroundColor: colors.primaryLight,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
     padding: 15,
     flexDirection: "row",
     alignItems: "center",
@@ -382,8 +394,8 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   infoIcon: {
-    width: 45,
-    height: 45,
+    width: 44,
+    height: 44,
     borderRadius: 13,
     backgroundColor: colors.white,
     alignItems: "center",
@@ -399,27 +411,27 @@ const styles = StyleSheet.create({
   },
   infoDescription: {
     color: colors.textSecondary,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 17,
-    marginTop: 4,
+    marginTop: 3,
   },
   pickButton: {
-    minHeight: 53,
+    minHeight: 52,
     backgroundColor: colors.primary,
     borderRadius: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    marginBottom: 28,
+    marginBottom: 26,
   },
   pickButtonText: {
     color: colors.white,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "800",
   },
   buttonPressed: {
-    opacity: 0.8,
+    opacity: 0.82,
   },
   buttonDisabled: {
     opacity: 0.65,
@@ -428,30 +440,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 14,
   },
   sectionTitle: {
     color: colors.text,
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "800",
   },
   sectionSubtitle: {
     color: colors.textSecondary,
     fontSize: 12,
-    marginTop: 4,
+    marginTop: 3,
   },
   refreshButton: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     borderRadius: 12,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
+    ...cardShadow,
   },
   loadingContainer: {
-    paddingVertical: 45,
+    paddingVertical: 44,
     alignItems: "center",
     gap: 12,
   },
@@ -460,14 +473,15 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 25,
-    paddingVertical: 35,
+    paddingHorizontal: 24,
+    paddingVertical: 36,
     alignItems: "center",
+    ...cardShadow,
   },
   emptyIcon: {
-    width: 75,
-    height: 75,
-    borderRadius: 25,
+    width: 72,
+    height: 72,
+    borderRadius: 24,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
@@ -475,28 +489,29 @@ const styles = StyleSheet.create({
   emptyTitle: {
     color: colors.text,
     fontSize: 16,
-    fontWeight: "900",
-    marginTop: 15,
+    fontWeight: "800",
+    marginTop: 14,
   },
   emptyText: {
     color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 19,
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 6,
   },
   documentList: {
     gap: 11,
   },
   documentCard: {
     backgroundColor: colors.white,
-    borderRadius: 15,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 13,
+    padding: 14,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    ...cardShadow,
   },
   fileIcon: {
     width: 46,
@@ -511,19 +526,22 @@ const styles = StyleSheet.create({
   },
   documentName: {
     color: colors.text,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "800",
+    lineHeight: 19,
   },
   documentMetadata: {
     color: colors.textSecondary,
-    fontSize: 10,
-    marginTop: 5,
+    fontSize: 11,
+    marginTop: 4,
   },
   deleteButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: "#FCEEEE",
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.dangerLight,
+    borderWidth: 1,
+    borderColor: colors.dangerBorder,
     alignItems: "center",
     justifyContent: "center",
   },

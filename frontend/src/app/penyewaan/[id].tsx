@@ -1,7 +1,10 @@
 import { rentalStyles as s } from "@/features/penyewaan/styles/rentalStyles";
 import { useRental } from "@/providers/RentalContext";
+import { colors } from "@/shared/constants/styles";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Row = ({ label, value }: { label: string; value: string }) => (
   <View style={s.row}>
@@ -19,36 +22,69 @@ export default function DetailPenyewaanScreen() {
 
   if (isLoading) {
     return (
-      <View style={s.center}>
-        <ActivityIndicator size="large" />
-      </View>
+      <SafeAreaView style={s.center} edges={["bottom"]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={s.muted}>Memuat detail penyewaan...</Text>
+      </SafeAreaView>
     );
   }
 
   if (!data) {
     return (
-      <View style={s.center}>
+      <SafeAreaView style={s.center} edges={["bottom"]}>
+        <View style={s.emptyIcon}>
+          <Ionicons name="alert-circle-outline" size={34} color={colors.danger} />
+        </View>
         <Text style={s.title}>Penyewaan tidak ditemukan</Text>
-        <Pressable onPress={() => void muatUlang()} style={s.button}>
+        <Text style={s.muted}>Data transaksi tidak tersedia atau belum dimuat.</Text>
+        <Pressable
+          onPress={() => void muatUlang()}
+          style={({ pressed }) => [s.button, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name="refresh" size={18} color={colors.white} />
           <Text style={s.buttonText}>Muat ulang</Text>
         </Pressable>
-        <Pressable onPress={() => router.replace("/")} style={s.button}>
-          <Text style={s.buttonText}>Ke beranda</Text>
+        <Pressable
+          onPress={() => router.replace("/")}
+          style={({ pressed }) => [
+            s.buttonSecondary,
+            pressed && { opacity: 0.78 },
+          ]}
+        >
+          <Ionicons name="home-outline" size={18} color={colors.primary} />
+          <Text style={s.buttonSecondaryText}>Ke beranda</Text>
         </Pressable>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content}>
-      <View style={s.card}>
-        <Text style={s.cardTitle}>{item?.nama ?? "Barang"}</Text>
-        <Row label="Penyewa" value={data.penyewa} />
-        <Row label="Jumlah" value={`${data.jumlah} unit`} />
-        <Row label="Tanggal pinjam" value={data.tanggalPinjam} />
-        <Row label="Tanggal kembali" value={data.tanggalKembali} />
-        <Row label="Status" value={data.status} />
-      </View>
-    </ScrollView>
+    <SafeAreaView style={s.container} edges={["bottom"]}>
+      <ScrollView
+        style={s.container}
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={s.eyebrow}>DETAIL TRANSAKSI</Text>
+        <Text style={s.title}>{item?.nama ?? "Barang"}</Text>
+
+        <View style={s.card}>
+          <View style={s.cardHeaderRow}>
+            <Ionicons name="receipt-outline" size={18} color={colors.primary} />
+            <Text style={s.cardTitle}>Informasi Penyewaan</Text>
+          </View>
+          <Row label="Penyewa" value={data.penyewa} />
+          <Row label="Jumlah" value={`${data.jumlah} unit`} />
+          <Row label="Tanggal pinjam" value={data.tanggalPinjam} />
+          <Row label="Tanggal kembali" value={data.tanggalKembali} />
+          <View style={[s.row, { borderBottomWidth: 0, alignItems: "center" }]}>
+            <Text style={s.rowLabel}>Status</Text>
+            <View style={s.statusBadge}>
+              <Text style={s.statusBadgeText}>{data.status}</Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

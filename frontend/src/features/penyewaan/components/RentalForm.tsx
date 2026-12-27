@@ -85,80 +85,99 @@ export default function RentalForm({ barang, onSubmit }: RentalFormProps) {
         </Text>
       </View>
 
-      <Text style={s.label}>Nama penyewa</Text>
-      <TextInput
-        value={penyewa}
-        onChangeText={setPenyewa}
-        placeholder="Contoh: Budi Santoso"
-        placeholderTextColor={colors.textSecondary}
-        style={s.input}
-      />
-      {sudahCoba && !!errors.penyewa && (
-        <Text style={s.error}>{errors.penyewa}</Text>
-      )}
+      <View style={s.formCard}>
+        <Text style={[s.label, s.firstLabel]}>Nama penyewa</Text>
+        <TextInput
+          value={penyewa}
+          onChangeText={setPenyewa}
+          placeholder="Contoh: Budi Santoso"
+          placeholderTextColor={colors.placeholder}
+          style={[s.input, sudahCoba && !!errors.penyewa && s.inputError]}
+        />
+        {sudahCoba && !!errors.penyewa && (
+          <View style={s.errorRow}>
+            <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
+            <Text style={s.error}>{errors.penyewa}</Text>
+          </View>
+        )}
 
-      <Text style={s.label}>Tanggal pinjam</Text>
-      <TextInput
-        value={tanggalPinjam}
-        onChangeText={setTanggalPinjam}
-        placeholder="YYYY-MM-DD"
-        placeholderTextColor={colors.textSecondary}
-        keyboardType="numbers-and-punctuation"
-        style={s.input}
-      />
-      {sudahCoba && !!errors.tanggalPinjam && (
-        <Text style={s.error}>{errors.tanggalPinjam}</Text>
-      )}
+        <Text style={s.label}>Tanggal pinjam</Text>
+        <TextInput
+          value={tanggalPinjam}
+          onChangeText={setTanggalPinjam}
+          placeholder="YYYY-MM-DD"
+          placeholderTextColor={colors.placeholder}
+          keyboardType="numbers-and-punctuation"
+          style={[s.input, sudahCoba && !!errors.tanggalPinjam && s.inputError]}
+        />
+        {sudahCoba && !!errors.tanggalPinjam && (
+          <View style={s.errorRow}>
+            <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
+            <Text style={s.error}>{errors.tanggalPinjam}</Text>
+          </View>
+        )}
 
-      <Text style={s.label}>Tanggal kembali</Text>
-      <TextInput
-        value={tanggalKembali}
-        onChangeText={setTanggalKembali}
-        placeholder="YYYY-MM-DD"
-        placeholderTextColor={colors.textSecondary}
-        keyboardType="numbers-and-punctuation"
-        style={s.input}
-      />
-      {sudahCoba && !!errors.tanggalKembali && (
-        <Text style={s.error}>{errors.tanggalKembali}</Text>
-      )}
+        <Text style={s.label}>Tanggal kembali</Text>
+        <TextInput
+          value={tanggalKembali}
+          onChangeText={setTanggalKembali}
+          placeholder="YYYY-MM-DD"
+          placeholderTextColor={colors.placeholder}
+          keyboardType="numbers-and-punctuation"
+          style={[s.input, sudahCoba && !!errors.tanggalKembali && s.inputError]}
+        />
+        {sudahCoba && !!errors.tanggalKembali && (
+          <View style={s.errorRow}>
+            <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
+            <Text style={s.error}>{errors.tanggalKembali}</Text>
+          </View>
+        )}
 
-      <Text style={s.label}>Jumlah barang</Text>
-      <View style={s.stepper}>
-        <Pressable
-          onPress={kurangi}
-          disabled={jumlah <= 1}
-          style={[s.stepButton, jumlah <= 1 && s.stepDisabled]}
-        >
-          <Ionicons name="remove" size={20} color={colors.white} />
-        </Pressable>
-        <Text style={s.stepValue}>{jumlah}</Text>
-        <Pressable
-          onPress={tambah}
-          disabled={jumlah >= barang.stok}
-          style={[s.stepButton, jumlah >= barang.stok && s.stepDisabled]}
-        >
-          <Ionicons name="add" size={20} color={colors.white} />
-        </Pressable>
-        <Text style={s.muted}>maks. {barang.stok} unit</Text>
+        <Text style={s.label}>Jumlah barang</Text>
+        <View style={s.stepper}>
+          <Pressable
+            onPress={kurangi}
+            disabled={jumlah <= 1}
+            style={({ pressed }) => [
+              s.stepButton,
+              jumlah <= 1 && s.stepDisabled,
+              pressed && jumlah > 1 && { opacity: 0.8 },
+            ]}
+          >
+            <Ionicons name="remove" size={20} color={colors.white} />
+          </Pressable>
+          <Text style={s.stepValue}>{jumlah}</Text>
+          <Pressable
+            onPress={tambah}
+            disabled={jumlah >= barang.stok}
+            style={({ pressed }) => [
+              s.stepButton,
+              jumlah >= barang.stok && s.stepDisabled,
+              pressed && jumlah < barang.stok && { opacity: 0.8 },
+            ]}
+          >
+            <Ionicons name="add" size={20} color={colors.white} />
+          </Pressable>
+          <Text style={s.muted}>maks. {barang.stok} unit</Text>
+        </View>
       </View>
 
       <View style={s.totalCard}>
         <View style={s.totalRow}>
-          <Text style={s.muted}>Durasi</Text>
+          <Text style={s.muted}>Durasi sewa</Text>
           <Text style={s.totalValue}>{formValid ? `${durasi} hari` : "-"}</Text>
         </View>
         <View style={s.totalRow}>
-          <Text style={s.muted}>Perkiraan total</Text>
+          <Text style={s.totalValue}>Perkiraan total</Text>
           <Text style={s.totalPrice}>{formValid ? formatRupiah(total) : "-"}</Text>
         </View>
       </View>
 
       <Pressable
         onPress={handleLanjut}
-        style={({ pressed }) => [s.button, { opacity: pressed ? 0.8 : 1 }]}
+        style={({ pressed }) => [s.button, pressed && { opacity: 0.85 }]}
       >
-        <Ionicons name="receipt-outline" size={20} color="#FFFFFF" />
+        <Ionicons name="receipt-outline" size={20} color={colors.white} />
         <Text style={s.buttonText}>Lihat Ringkasan</Text>
       </Pressable>
     </View>

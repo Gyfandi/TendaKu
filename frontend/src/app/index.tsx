@@ -52,10 +52,11 @@ export default function HomeScreen() {
   // Breakpoint: mobile < 600, tablet 600-1023, desktop >= 1024.
   const isMobile = width < 600;
   const isTablet = width >= 600 && width < 1024;
+  const isStackedTopBar = isAdmin && width < 520;
   const columns = width >= 1200 ? 4 : width >= 768 ? 3 : 2;
-  const horizontalPadding = isMobile ? 20 : isTablet ? 28 : 36;
-  const cardWidth = columns === 4 ? "23.5%" : columns === 3 ? "31.5%" : "48.5%";
-  const cardImageHeight = isMobile ? 128 : isTablet ? 158 : 184;
+  const horizontalPadding = isMobile ? 18 : isTablet ? 28 : 36;
+  const cardWidth = columns === 4 ? "23.5%" : columns === 3 ? "31.5%" : "48.3%";
+  const cardImageHeight = isMobile ? 132 : isTablet ? 158 : 184;
 
   const filteredBarang = useMemo(
     () =>
@@ -116,7 +117,7 @@ const handleDelete = (barang: Barang) => {
         key={`barang-grid-${columns}`}
         data={filteredBarang}
         numColumns={columns}
-        columnWrapperStyle={s.gridRow}
+        columnWrapperStyle={[s.gridRow, { paddingHorizontal: horizontalPadding }]}
         renderItem={({ item }) => (
           <BarangCard
             barang={item}
@@ -132,106 +133,248 @@ const handleDelete = (barang: Barang) => {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View>
-            <View style={[s.topBar, { paddingHorizontal: horizontalPadding }]}>
-              <View style={s.brandLockup}>
-                <View style={s.brandIcon}>
-                  <Ionicons
-                    name="trail-sign-outline"
-                    size={24}
-                    color={colors.primary}
-                  />
+            <View
+              style={[
+                s.topBar,
+                { paddingHorizontal: horizontalPadding },
+                isStackedTopBar && s.topBarStacked,
+              ]}
+            >
+              <View style={s.topBarInner}>
+                <View style={s.brandLockup}>
+                  <View style={[s.brandIcon, isMobile && s.brandIconMobile]}>
+                    <Ionicons
+                      name="trail-sign-outline"
+                      size={isMobile ? 20 : 24}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View>
+                    <Text style={[s.brandName, isMobile && s.brandNameMobile]}>
+                      TendaKu
+                    </Text>
+                    <Text style={s.brandTagline}>OUTDOOR RENTAL</Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={s.brandName}>TendaKu</Text>
-                  <Text style={s.brandTagline}>OUTDOOR RENTAL</Text>
-                </View>
-              </View>
-              <View style={s.topActions}>
-                {isAdmin && (
-                  <>
+                {!isStackedTopBar && (
+                  <View style={s.topActions}>
+                    {isAdmin && (
+                      <>
+                        <Pressable
+                          accessibilityLabel="Buka dashboard admin"
+                          onPress={() => router.push("/dashboard")}
+                          style={({ pressed }) => [
+                            s.topAction,
+                            isMobile && s.topActionMobile,
+                            pressed && s.topActionPressed,
+                          ]}
+                        >
+                          <Ionicons
+                            name="stats-chart-outline"
+                            size={isMobile ? 19 : 21}
+                            color={colors.white}
+                          />
+                        </Pressable>
+                        <Pressable
+                          accessibilityLabel="Buka data penyewa"
+                          onPress={() => router.push("/penyewa")}
+                          style={({ pressed }) => [
+                            s.topAction,
+                            isMobile && s.topActionMobile,
+                            pressed && s.topActionPressed,
+                          ]}
+                        >
+                          <Ionicons
+                            name="people-outline"
+                            size={isMobile ? 20 : 22}
+                            color={colors.white}
+                          />
+                        </Pressable>
+                      </>
+                    )}
+                    {/* Tombol push notification status penyewaan (Anggota 2) */}
                     <Pressable
-                      accessibilityLabel="Buka dashboard admin"
-                      onPress={() => router.push("/dashboard")}
-                      style={s.topAction}
+                      accessibilityLabel="Buka notifikasi penyewaan"
+                      onPress={() => router.push("/notifikasi")}
+                      style={({ pressed }) => [
+                        s.topAction,
+                        isMobile && s.topActionMobile,
+                        pressed && s.topActionPressed,
+                      ]}
                     >
                       <Ionicons
-                        name="stats-chart-outline"
+                        name="notifications-outline"
+                        size={isMobile ? 20 : 22}
+                        color={colors.white}
+                      />
+                      {unreadCount > 0 && (
+                        <View style={s.notifBadge}>
+                          <Text style={s.notifBadgeText}>
+                            {unreadCount > 9 ? "9+" : unreadCount}
+                          </Text>
+                        </View>
+                      )}
+                    </Pressable>
+                    {/* Tombol baru: lokasi pengambilan barang (Anggota 3) */}
+                    <Pressable
+                      accessibilityLabel="Buka lokasi pengambilan"
+                      onPress={() => router.push("/location")}
+                      style={({ pressed }) => [
+                        s.topAction,
+                        isMobile && s.topActionMobile,
+                        pressed && s.topActionPressed,
+                      ]}
+                    >
+                      <Ionicons
+                        name="location-outline"
+                        size={isMobile ? 20 : 22}
+                        color={colors.white}
+                      />
+                    </Pressable>
+                    {user && (
+                      <Pressable
+                        accessibilityLabel="Buka dokumen saya"
+                        onPress={() => router.push("/document")}
+                        style={({ pressed }) => [
+                          s.topAction,
+                          isMobile && s.topActionMobile,
+                          pressed && s.topActionPressed,
+                        ]}
+                      >
+                        <Ionicons
+                          name="document-text-outline"
+                          size={isMobile ? 20 : 22}
+                          color={colors.white}
+                        />
+                      </Pressable>
+                    )}
+
+                    <Pressable
+                      accessibilityLabel={
+                        user ? "Buka profil" : "Login atau daftar"
+                      }
+                      onPress={() => router.push(user ? "/profile" : "/login")}
+                      style={({ pressed }) => [
+                        s.topAction,
+                        isMobile && s.topActionMobile,
+                        pressed && s.topActionPressed,
+                      ]}
+                    >
+                      <Ionicons
+                        name="person-circle-outline"
+                        size={isMobile ? 21 : 23}
+                        color={colors.white}
+                      />
+                    </Pressable>
+                  </View>
+                )}
+              </View>
+
+              {isStackedTopBar && (
+                <View style={s.topActionsStacked}>
+                  <Pressable
+                    accessibilityLabel="Buka dashboard admin"
+                    onPress={() => router.push("/dashboard")}
+                    style={({ pressed }) => [
+                      s.topAction,
+                      s.topActionStackedItem,
+                      pressed && s.topActionPressed,
+                    ]}
+                  >
+                    <Ionicons
+                      name="stats-chart-outline"
+                      size={20}
+                      color={colors.white}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Buka data penyewa"
+                    onPress={() => router.push("/penyewa")}
+                    style={({ pressed }) => [
+                      s.topAction,
+                      s.topActionStackedItem,
+                      pressed && s.topActionPressed,
+                    ]}
+                  >
+                    <Ionicons
+                      name="people-outline"
+                      size={21}
+                      color={colors.white}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Buka notifikasi penyewaan"
+                    onPress={() => router.push("/notifikasi")}
+                    style={({ pressed }) => [
+                      s.topAction,
+                      s.topActionStackedItem,
+                      pressed && s.topActionPressed,
+                    ]}
+                  >
+                    <Ionicons
+                      name="notifications-outline"
+                      size={21}
+                      color={colors.white}
+                    />
+                    {unreadCount > 0 && (
+                      <View style={s.notifBadge}>
+                        <Text style={s.notifBadgeText}>
+                          {unreadCount > 9 ? "9+" : unreadCount}
+                        </Text>
+                      </View>
+                    )}
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Buka lokasi pengambilan"
+                    onPress={() => router.push("/location")}
+                    style={({ pressed }) => [
+                      s.topAction,
+                      s.topActionStackedItem,
+                      pressed && s.topActionPressed,
+                    ]}
+                  >
+                    <Ionicons
+                      name="location-outline"
+                      size={21}
+                      color={colors.white}
+                    />
+                  </Pressable>
+                  {user && (
+                    <Pressable
+                      accessibilityLabel="Buka dokumen saya"
+                      onPress={() => router.push("/document")}
+                      style={({ pressed }) => [
+                        s.topAction,
+                        s.topActionStackedItem,
+                        pressed && s.topActionPressed,
+                      ]}
+                    >
+                      <Ionicons
+                        name="document-text-outline"
                         size={21}
                         color={colors.white}
                       />
                     </Pressable>
-                    <Pressable
-                      accessibilityLabel="Buka data penyewa"
-                      onPress={() => router.push("/penyewa")}
-                      style={s.topAction}
-                    >
-                      <Ionicons
-                        name="people-outline"
-                        size={22}
-                        color={colors.white}
-                      />
-                    </Pressable>
-                  </>
-                )}
-                {/* Tombol push notification status penyewaan (Anggota 2) */}
-                <Pressable
-                  accessibilityLabel="Buka notifikasi penyewaan"
-                  onPress={() => router.push("/notifikasi")}
-                  style={s.topAction}
-                >
-                  <Ionicons
-                    name="notifications-outline"
-                    size={22}
-                    color={colors.white}
-                  />
-                  {unreadCount > 0 && (
-                    <View style={s.notifBadge}>
-                      <Text style={s.notifBadgeText}>
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </Text>
-                    </View>
                   )}
-                </Pressable>
-                {/* Tombol baru: lokasi pengambilan barang (Anggota 3) */}
-                <Pressable
-                  accessibilityLabel="Buka lokasi pengambilan"
-                  onPress={() => router.push("/location")}
-                  style={s.topAction}
-                >
-                  <Ionicons
-                    name="location-outline"
-                    size={22}
-                    color={colors.white}
-                  />
-                </Pressable>
-                {user && (
                   <Pressable
-                    accessibilityLabel="Buka dokumen saya"
-                    onPress={() => router.push("/document")}
-                    style={s.topAction}
+                    accessibilityLabel={
+                      user ? "Buka profil" : "Login atau daftar"
+                    }
+                    onPress={() => router.push(user ? "/profile" : "/login")}
+                    style={({ pressed }) => [
+                      s.topAction,
+                      s.topActionStackedItem,
+                      pressed && s.topActionPressed,
+                    ]}
                   >
                     <Ionicons
-                      name="document-text-outline"
+                      name="person-circle-outline"
                       size={22}
                       color={colors.white}
                     />
                   </Pressable>
-                )}
-
-                <Pressable
-                  accessibilityLabel={
-                    user ? "Buka profil" : "Login atau daftar"
-                  }
-                  onPress={() => router.push(user ? "/profile" : "/login")}
-                  style={s.topAction}
-                >
-                  <Ionicons
-                    name="person-circle-outline"
-                    size={23}
-                    color={colors.white}
-                  />
-                </Pressable>
-              </View>
+                </View>
+              )}
             </View>
 
             <View
@@ -481,51 +624,86 @@ const s = StyleSheet.create({
   listContent: { paddingBottom: 20 },
   gridRow: {
     width: "100%",
-    paddingHorizontal: 20,
     justifyContent: "space-between",
     alignSelf: "center",
     maxWidth: 1440,
   },
   topBar: {
-    minHeight: 76,
-    paddingTop: 10,
+    minHeight: 72,
+    paddingTop: 12,
     paddingBottom: 12,
     backgroundColor: colors.primary,
+  },
+  topBarStacked: {
+    gap: 10,
+  },
+  topBarInner: {
+    width: "100%",
+    maxWidth: 1440,
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 10,
   },
-  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 },
   brandIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 15,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
+  brandIconMobile: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+  },
   brandName: {
     color: colors.white,
-    fontSize: 22,
+    fontSize: 21,
     fontWeight: "900",
     letterSpacing: 0.2,
+  },
+  brandNameMobile: {
+    fontSize: 18,
   },
   brandTagline: {
     color: "#D7E9DC",
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 1.6,
+    letterSpacing: 1.4,
     marginTop: 1,
   },
-  topActions: { flexDirection: "row", gap: 10 },
+  topActions: { flexDirection: "row", gap: 7, flexShrink: 0 },
+  topActionsStacked: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
   topAction: {
     width: 42,
     height: 42,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.13)",
+    borderRadius: 13,
+    backgroundColor: "rgba(255,255,255,0.14)",
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+  },
+  topActionMobile: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+  },
+  topActionStackedItem: {
+    flex: 1,
+    maxWidth: 56,
+    height: 40,
+  },
+  topActionPressed: {
+    opacity: 0.72,
   },
   notifBadge: {
     position: "absolute",
@@ -675,10 +853,12 @@ const s = StyleSheet.create({
   },
   categoryTextActive: { color: colors.white },
   featureStrip: {
-    marginTop: 19,
+    marginTop: 18,
     padding: 14,
-    borderRadius: 18,
-    backgroundColor: "#EAF3E8",
+    borderRadius: 16,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
