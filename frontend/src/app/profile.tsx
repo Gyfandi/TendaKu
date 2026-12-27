@@ -1,5 +1,4 @@
 import { useAuth } from "@/features/auth/AuthContext";
-import { usePushNotifications } from "@/providers/PushNotificationContext";
 import { cardShadow, colors, maxContentWidth } from "@/shared/constants/styles";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -16,7 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, isAdmin, signOut, isLoading } = useAuth();
-  const { registrationStatus, unreadCount } = usePushNotifications();
 
   const handleLogout = async () => {
     const result = await signOut();
@@ -27,8 +25,6 @@ export default function ProfileScreen() {
   };
 
   if (!user) return null;
-
-  const isPushActive = registrationStatus === "registered";
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
@@ -71,6 +67,7 @@ export default function ProfileScreen() {
                 color={colors.primary}
               />
             </View>
+
             <View style={styles.infoCopy}>
               <Text style={styles.label}>Nama lengkap</Text>
               <Text style={styles.value}>{user.fullName}</Text>
@@ -87,6 +84,7 @@ export default function ProfileScreen() {
                 color={colors.primary}
               />
             </View>
+
             <View style={styles.infoCopy}>
               <Text style={styles.label}>Email</Text>
               <Text style={styles.value}>{user.email}</Text>
@@ -103,6 +101,7 @@ export default function ProfileScreen() {
                 color={colors.primary}
               />
             </View>
+
             <View style={styles.infoCopy}>
               <Text style={styles.label}>Role akun</Text>
               <Text style={styles.value}>
@@ -110,60 +109,9 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-
-          <View style={styles.separator} />
-
-          <View style={styles.infoRow}>
-            <View style={styles.infoIconWrap}>
-              <Ionicons
-                name="notifications-outline"
-                size={20}
-                color={colors.primary}
-              />
-            </View>
-            <View style={styles.infoCopy}>
-              <Text style={styles.label}>Push Notification</Text>
-              <View style={styles.pushStatusRow}>
-                <View
-                  style={[
-                    styles.statusDot,
-                    {
-                      backgroundColor: isPushActive
-                        ? colors.success
-                        : colors.warningSolid,
-                    },
-                  ]}
-                />
-                <Text style={[styles.value, { marginTop: 0, flex: 1 }]}>
-                  {isPushActive
-                    ? "Aktif (siap menerima update status)"
-                    : "Belum aktif — ketuk Notifikasi untuk cek"}
-                </Text>
-              </View>
-            </View>
-          </View>
         </View>
 
         <View style={styles.actionsWrap}>
-          <Pressable
-            onPress={() => router.push("/notifikasi")}
-            style={({ pressed }) => [
-              styles.secondaryButton,
-              pressed && { opacity: 0.78 },
-            ]}
-          >
-            <Ionicons
-              name="notifications-outline"
-              size={19}
-              color={colors.primary}
-            />
-            <Text style={styles.secondaryText}>
-              {unreadCount > 0
-                ? `Notifikasi Penyewaan (${unreadCount} baru)`
-                : "Notifikasi & Push Token"}
-            </Text>
-          </Pressable>
-
           {isAdmin && (
             <Pressable
               onPress={() => router.push("/dashboard")}
@@ -318,17 +266,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginTop: 2,
     lineHeight: 19,
-  },
-  pushStatusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    marginTop: 3,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
   },
   separator: {
     height: 1,

@@ -75,6 +75,7 @@ const labelStatus = (status: StatusTransaksi): string => {
 export default function Dashboard() {
   const router = useRouter();
   const navigation = useNavigation();
+
   const {
     barang: daftarBarang,
     transaksi: daftarTransaksi,
@@ -96,13 +97,20 @@ export default function Dashboard() {
     const status = getStatusAktual(t);
     return status !== "dikembalikan" && status !== "dibatalkan";
   });
+
   const transaksiTerlambat = daftarTransaksi.filter(
     (t) => getStatusAktual(t) === "terlambat",
   );
+
   const transaksiMenunggu = daftarTransaksi.filter(
     (t) => getStatusAktual(t) === "menunggu",
   );
-  const unitDisewa = transaksiAktif.reduce((total, t) => total + t.jumlah, 0);
+
+  const unitDisewa = transaksiAktif.reduce(
+    (total, t) => total + t.jumlah,
+    0,
+  );
+
   const totalPenyewa = new Set(daftarTransaksi.map((t) => t.penyewa)).size;
 
   const transaksiTampil = daftarTransaksi.filter(
@@ -143,9 +151,11 @@ export default function Dashboard() {
 
       if (!hasil.success) {
         setStatusFeedback({ ok: false, text: hasil.message });
+
         if (Platform.OS !== "web") {
           Alert.alert("Gagal", hasil.message);
         }
+
         return;
       }
 
@@ -178,7 +188,10 @@ export default function Dashboard() {
   ) => {
     if (processingId) return;
 
-    const preview = buatKontenPushStatusPenyewaan(statusBaru, namaBarang);
+    const preview = buatKontenPushStatusPenyewaan(
+      statusBaru,
+      namaBarang,
+    );
 
     if (Platform.OS === "web") {
       void jalankanUbahStatus(transaksi, statusBaru);
@@ -202,6 +215,7 @@ export default function Dashboard() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+
     try {
       await muatUlang();
     } finally {
@@ -310,20 +324,6 @@ export default function Dashboard() {
           <Ionicons name="people-outline" size={18} color={colors.white} />
           <Text style={dashboardStyles.menuText}>Penyewa</Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            dashboardStyles.menuButtonSecondary,
-            pressed && { opacity: 0.8 },
-          ]}
-          onPress={() => router.push("/notifikasi")}
-        >
-          <Ionicons
-            name="notifications-outline"
-            size={18}
-            color={colors.primary}
-          />
-          <Text style={dashboardStyles.menuTextSecondary}>Push Notif</Text>
-        </Pressable>
       </View>
 
       {statusFeedback && (
@@ -342,6 +342,7 @@ export default function Dashboard() {
             size={20}
             color={statusFeedback.ok ? colors.success : colors.warning}
           />
+
           <Text style={dashboardStyles.feedbackText}>
             {statusFeedback.text}
           </Text>
@@ -350,6 +351,7 @@ export default function Dashboard() {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Daftar Transaksi</Text>
+
         <View style={dashboardStyles.countPill}>
           <Text style={dashboardStyles.countPillText}>
             {transaksiTampil.length} transaksi
@@ -364,6 +366,7 @@ export default function Dashboard() {
       >
         {daftarFilter.map((item) => {
           const active = filter === item.key;
+
           return (
             <Pressable
               key={item.key}
@@ -396,7 +399,11 @@ export default function Dashboard() {
               color={colors.primary}
             />
           </View>
-          <Text style={dashboardStyles.emptyTitle}>Belum ada transaksi</Text>
+
+          <Text style={dashboardStyles.emptyTitle}>
+            Belum ada transaksi
+          </Text>
+
           <Text style={dashboardStyles.emptySubtitle}>
             Tidak ada transaksi dengan filter status ini.
           </Text>
@@ -405,12 +412,17 @@ export default function Dashboard() {
 
       {transaksiTampil.map((t) => {
         const barang = daftarBarang.find((b) => b.id === t.barangId);
-        const durasi = hitungDurasi(t.tanggalPinjam, t.tanggalKembali);
+        const durasi = hitungDurasi(
+          t.tanggalPinjam,
+          t.tanggalKembali,
+        );
+
         const total = hitungTotalHarga(
           barang?.hargaPerHari ?? 0,
           durasi,
           t.jumlah,
         );
+
         const denda = hitungDenda(t);
         const status = getStatusAktual(t);
         const sedangDiproses = processingId === t.id;
@@ -421,6 +433,7 @@ export default function Dashboard() {
               <Text style={dashboardStyles.trxName} numberOfLines={2}>
                 {t.penyewa}
               </Text>
+
               <View
                 style={[
                   dashboardStyles.badge,
@@ -432,27 +445,32 @@ export default function Dashboard() {
                 </Text>
               </View>
             </View>
+
             <View style={dashboardStyles.trxMetaRow}>
               <Ionicons
                 name="cube-outline"
                 size={15}
                 color={colors.textSecondary}
               />
+
               <Text style={dashboardStyles.trxDetail}>
-                {barang?.nama ?? `Barang #${t.barangId}`} x{t.jumlah} · {durasi}{" "}
-                hari
+                {barang?.nama ?? `Barang #${t.barangId}`} x{t.jumlah} ·{" "}
+                {durasi} hari
               </Text>
             </View>
+
             <View style={dashboardStyles.trxMetaRow}>
               <Ionicons
                 name="calendar-outline"
                 size={15}
                 color={colors.textSecondary}
               />
+
               <Text style={dashboardStyles.trxDetail}>
                 {t.tanggalPinjam} → {t.tanggalKembali}
               </Text>
             </View>
+
             {denda > 0 && (
               <View style={dashboardStyles.dendaBadge}>
                 <Ionicons
@@ -460,13 +478,18 @@ export default function Dashboard() {
                   size={14}
                   color={colors.danger}
                 />
+
                 <Text style={dashboardStyles.dendaText}>
                   Denda: {formatRupiah(denda)}
                 </Text>
               </View>
             )}
+
             <View style={dashboardStyles.trxPriceBar}>
-              <Text style={dashboardStyles.trxTotalLabel}>Total sewa</Text>
+              <Text style={dashboardStyles.trxTotalLabel}>
+                Total sewa
+              </Text>
+
               <Text style={dashboardStyles.trxTotal}>
                 {formatRupiah(total)}
               </Text>
@@ -486,7 +509,10 @@ export default function Dashboard() {
                   ]}
                 >
                   {sedangDiproses ? (
-                    <ActivityIndicator size="small" color={colors.white} />
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.white}
+                    />
                   ) : (
                     <>
                       <Ionicons
@@ -494,12 +520,14 @@ export default function Dashboard() {
                         size={16}
                         color={colors.white}
                       />
+
                       <Text style={dashboardStyles.confirmButtonText}>
                         Konfirmasi & Push
                       </Text>
                     </>
                   )}
                 </Pressable>
+
                 <Pressable
                   disabled={sedangDiproses || processingId !== null}
                   onPress={() =>
@@ -516,7 +544,10 @@ export default function Dashboard() {
                     size={16}
                     color={colors.danger}
                   />
-                  <Text style={dashboardStyles.dangerActionText}>Tolak</Text>
+
+                  <Text style={dashboardStyles.dangerActionText}>
+                    Tolak
+                  </Text>
                 </Pressable>
               </View>
             )}
@@ -525,7 +556,9 @@ export default function Dashboard() {
               <View style={dashboardStyles.trxActions}>
                 <Pressable
                   disabled={sedangDiproses || processingId !== null}
-                  onPress={() => handleUbahStatus(t, "dipinjam", barang?.nama)}
+                  onPress={() =>
+                    handleUbahStatus(t, "dipinjam", barang?.nama)
+                  }
                   style={({ pressed }) => [
                     dashboardStyles.confirmButton,
                     (pressed || sedangDiproses) &&
@@ -533,7 +566,10 @@ export default function Dashboard() {
                   ]}
                 >
                   {sedangDiproses ? (
-                    <ActivityIndicator size="small" color={colors.white} />
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.white}
+                    />
                   ) : (
                     <>
                       <Ionicons
@@ -541,12 +577,14 @@ export default function Dashboard() {
                         size={16}
                         color={colors.white}
                       />
+
                       <Text style={dashboardStyles.confirmButtonText}>
                         Mulai Pinjam
                       </Text>
                     </>
                   )}
                 </Pressable>
+
                 <Pressable
                   disabled={sedangDiproses || processingId !== null}
                   onPress={() =>
@@ -563,6 +601,7 @@ export default function Dashboard() {
                     size={16}
                     color={colors.primary}
                   />
+
                   <Text style={dashboardStyles.secondaryActionText}>
                     Selesai
                   </Text>
@@ -584,7 +623,10 @@ export default function Dashboard() {
                   ]}
                 >
                   {sedangDiproses ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primary}
+                    />
                   ) : (
                     <>
                       <Ionicons
@@ -592,6 +634,7 @@ export default function Dashboard() {
                         size={16}
                         color={colors.primary}
                       />
+
                       <Text style={dashboardStyles.secondaryActionText}>
                         Tandai Dikembalikan & Push
                       </Text>
@@ -611,7 +654,12 @@ export default function Dashboard() {
         ]}
         onPress={handleKembali}
       >
-        <Ionicons name="arrow-back" size={17} color={colors.primary} />
+        <Ionicons
+          name="arrow-back"
+          size={17}
+          color={colors.primary}
+        />
+
         <Text style={dashboardStyles.backText}>Kembali</Text>
       </Pressable>
 

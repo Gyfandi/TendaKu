@@ -4,23 +4,22 @@ import WeatherCard from "@/features/weather/components/WeatherCard";
 import { colors } from "@/shared/constants/styles";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Barang } from "@/features/barang/types/barang";
-import { usePushNotifications } from "@/providers/PushNotificationContext";
 import { useRental } from "@/providers/RentalContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import {
-    Alert,
-    FlatList,
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    useWindowDimensions,
-    View,
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -36,26 +35,26 @@ const kategori = [
 export default function HomeScreen() {
   const router = useRouter();
   const { isAdmin, user } = useAuth();
-  const { unreadCount } = usePushNotifications();
-  // Data barang kini dimuat secara async lewat RentalContext.
+
   const {
-  barang: daftarBarang,
-  isLoading,
-  error,
-  muatUlang,
-  hapusBarang,
-} = useRental();
+    barang: daftarBarang,
+    isLoading,
+    error,
+    muatUlang,
+    hapusBarang,
+  } = useRental();
+
   const { width } = useWindowDimensions();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
 
-  // Breakpoint: mobile < 600, tablet 600-1023, desktop >= 1024.
   const isMobile = width < 600;
   const isTablet = width >= 600 && width < 1024;
   const isStackedTopBar = isAdmin && width < 520;
   const columns = width >= 1200 ? 4 : width >= 768 ? 3 : 2;
   const horizontalPadding = isMobile ? 18 : isTablet ? 28 : 36;
-  const cardWidth = columns === 4 ? "23.5%" : columns === 3 ? "31.5%" : "48.3%";
+  const cardWidth =
+    columns === 4 ? "23.5%" : columns === 3 ? "31.5%" : "48.3%";
   const cardImageHeight = isMobile ? 132 : isTablet ? 158 : 184;
 
   const filteredBarang = useMemo(
@@ -64,60 +63,65 @@ export default function HomeScreen() {
         const cocokSearch = barang.nama
           .toLowerCase()
           .includes(search.toLowerCase());
+
         const cocokKategori =
           selectedCategory === "Semua" ||
           barang.kategori.toLowerCase() === selectedCategory.toLowerCase();
+
         return cocokSearch && cocokKategori;
       }),
     [daftarBarang, search, selectedCategory],
   );
 
-  // Navigasi ke halaman edit barang.
   const handleEdit = (barang: Barang) => {
-  router.push({
-    pathname: "/barang/edit/[id]",
-    params: { id: String(barang.id) },
-  });
-};
+    router.push({
+      pathname: "/barang/edit/[id]",
+      params: { id: String(barang.id) },
+    });
+  };
 
-const handleDelete = (barang: Barang) => {
-  Alert.alert(
-    "Hapus Barang",
-    `Apakah kamu yakin ingin menghapus ${barang.nama}?`,
-    [
-      {
-        text: "Batal",
-        style: "cancel",
-      },
-      {
-        text: "Hapus",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await hapusBarang(barang.id);
-            Alert.alert("Berhasil", "Barang berhasil dihapus.");
-          } catch (error) {
-            Alert.alert(
-              "Gagal",
-              error instanceof Error
-                ? error.message
-                : "Gagal menghapus barang.",
-            );
-          }
+  const handleDelete = (barang: Barang) => {
+    Alert.alert(
+      "Hapus Barang",
+      `Apakah kamu yakin ingin menghapus ${barang.nama}?`,
+      [
+        {
+          text: "Batal",
+          style: "cancel",
         },
-      },
-    ],
-  );
-};
+        {
+          text: "Hapus",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await hapusBarang(barang.id);
+              Alert.alert("Berhasil", "Barang berhasil dihapus.");
+            } catch (error) {
+              Alert.alert(
+                "Gagal",
+                error instanceof Error
+                  ? error.message
+                  : "Gagal menghapus barang.",
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView style={s.safeArea}>
       <StatusBar style="light" />
+
       <FlatList
         key={`barang-grid-${columns}`}
         data={filteredBarang}
         numColumns={columns}
-        columnWrapperStyle={[s.gridRow, { paddingHorizontal: horizontalPadding }]}
+        columnWrapperStyle={[
+          s.gridRow,
+          { paddingHorizontal: horizontalPadding },
+        ]}
         renderItem={({ item }) => (
           <BarangCard
             barang={item}
@@ -149,6 +153,7 @@ const handleDelete = (barang: Barang) => {
                       color={colors.primary}
                     />
                   </View>
+
                   <View>
                     <Text style={[s.brandName, isMobile && s.brandNameMobile]}>
                       TendaKu
@@ -156,6 +161,7 @@ const handleDelete = (barang: Barang) => {
                     <Text style={s.brandTagline}>OUTDOOR RENTAL</Text>
                   </View>
                 </View>
+
                 {!isStackedTopBar && (
                   <View style={s.topActions}>
                     {isAdmin && (
@@ -175,6 +181,7 @@ const handleDelete = (barang: Barang) => {
                             color={colors.white}
                           />
                         </Pressable>
+
                         <Pressable
                           accessibilityLabel="Buka data penyewa"
                           onPress={() => router.push("/penyewa")}
@@ -192,30 +199,7 @@ const handleDelete = (barang: Barang) => {
                         </Pressable>
                       </>
                     )}
-                    {/* Tombol push notification status penyewaan (Anggota 2) */}
-                    <Pressable
-                      accessibilityLabel="Buka notifikasi penyewaan"
-                      onPress={() => router.push("/notifikasi")}
-                      style={({ pressed }) => [
-                        s.topAction,
-                        isMobile && s.topActionMobile,
-                        pressed && s.topActionPressed,
-                      ]}
-                    >
-                      <Ionicons
-                        name="notifications-outline"
-                        size={isMobile ? 20 : 22}
-                        color={colors.white}
-                      />
-                      {unreadCount > 0 && (
-                        <View style={s.notifBadge}>
-                          <Text style={s.notifBadgeText}>
-                            {unreadCount > 9 ? "9+" : unreadCount}
-                          </Text>
-                        </View>
-                      )}
-                    </Pressable>
-                    {/* Tombol baru: lokasi pengambilan barang (Anggota 3) */}
+
                     <Pressable
                       accessibilityLabel="Buka lokasi pengambilan"
                       onPress={() => router.push("/location")}
@@ -231,6 +215,7 @@ const handleDelete = (barang: Barang) => {
                         color={colors.white}
                       />
                     </Pressable>
+
                     {user && (
                       <Pressable
                         accessibilityLabel="Buka dokumen saya"
@@ -287,6 +272,7 @@ const handleDelete = (barang: Barang) => {
                       color={colors.white}
                     />
                   </Pressable>
+
                   <Pressable
                     accessibilityLabel="Buka data penyewa"
                     onPress={() => router.push("/penyewa")}
@@ -302,28 +288,7 @@ const handleDelete = (barang: Barang) => {
                       color={colors.white}
                     />
                   </Pressable>
-                  <Pressable
-                    accessibilityLabel="Buka notifikasi penyewaan"
-                    onPress={() => router.push("/notifikasi")}
-                    style={({ pressed }) => [
-                      s.topAction,
-                      s.topActionStackedItem,
-                      pressed && s.topActionPressed,
-                    ]}
-                  >
-                    <Ionicons
-                      name="notifications-outline"
-                      size={21}
-                      color={colors.white}
-                    />
-                    {unreadCount > 0 && (
-                      <View style={s.notifBadge}>
-                        <Text style={s.notifBadgeText}>
-                          {unreadCount > 9 ? "9+" : unreadCount}
-                        </Text>
-                      </View>
-                    )}
-                  </Pressable>
+
                   <Pressable
                     accessibilityLabel="Buka lokasi pengambilan"
                     onPress={() => router.push("/location")}
@@ -339,6 +304,7 @@ const handleDelete = (barang: Barang) => {
                       color={colors.white}
                     />
                   </Pressable>
+
                   {user && (
                     <Pressable
                       accessibilityLabel="Buka dokumen saya"
@@ -356,6 +322,7 @@ const handleDelete = (barang: Barang) => {
                       />
                     </Pressable>
                   )}
+
                   <Pressable
                     accessibilityLabel={
                       user ? "Buka profil" : "Login atau daftar"
@@ -382,6 +349,7 @@ const handleDelete = (barang: Barang) => {
             >
               <View style={s.intro}>
                 <Text style={s.eyebrow}>PETUALANGAN DIMULAI DI SINI</Text>
+
                 <Text
                   style={[
                     s.greeting,
@@ -390,6 +358,7 @@ const handleDelete = (barang: Barang) => {
                 >
                   Halo, Petualang! 🌿
                 </Text>
+
                 <Text style={s.introCopy}>
                   Siapkan perlengkapanmu, jelajahi alam lebih jauh.
                 </Text>
@@ -409,7 +378,9 @@ const handleDelete = (barang: Barang) => {
                   style={s.heroImage}
                   resizeMode="cover"
                 />
+
                 <View style={s.heroShade} />
+
                 <View
                   style={[
                     s.heroContent,
@@ -420,6 +391,7 @@ const handleDelete = (barang: Barang) => {
                     <Ionicons name="leaf" size={12} color="#D9F99D" />
                     <Text style={s.heroPillText}>GEAR UP & GO</Text>
                   </View>
+
                   <Text
                     style={[
                       s.heroTitle,
@@ -431,6 +403,7 @@ const handleDelete = (barang: Barang) => {
                   >
                     Alam memanggil.{`\n`}Kamu siap berangkat?
                   </Text>
+
                   <Text
                     style={[
                       s.heroSubtitle,
@@ -442,6 +415,7 @@ const handleDelete = (barang: Barang) => {
                   >
                     Perlengkapan outdoor untuk setiap perjalanan.
                   </Text>
+
                   <Pressable
                     onPress={() => {
                       setSelectedCategory("Semua");
@@ -452,7 +426,9 @@ const handleDelete = (barang: Barang) => {
                       pressed && { opacity: 0.8 },
                     ]}
                   >
-                    <Text style={s.heroButtonText}>Jelajahi perlengkapan</Text>
+                    <Text style={s.heroButtonText}>
+                      Jelajahi perlengkapan
+                    </Text>
                     <Ionicons
                       name="arrow-forward"
                       size={16}
@@ -477,6 +453,7 @@ const handleDelete = (barang: Barang) => {
                   size={20}
                   color={colors.textSecondary}
                 />
+
                 <TextInput
                   value={search}
                   onChangeText={setSearch}
@@ -485,6 +462,7 @@ const handleDelete = (barang: Barang) => {
                   style={s.searchInput}
                   returnKeyType="search"
                 />
+
                 {search.length > 0 && (
                   <Pressable
                     onPress={() => setSearch("")}
@@ -506,6 +484,7 @@ const handleDelete = (barang: Barang) => {
               >
                 {kategori.map((item) => {
                   const active = selectedCategory === item.label;
+
                   return (
                     <Pressable
                       key={item.label}
@@ -525,6 +504,7 @@ const handleDelete = (barang: Barang) => {
                           color={active ? colors.white : colors.primary}
                         />
                       </View>
+
                       <Text
                         style={[s.categoryText, active && s.categoryTextActive]}
                       >
@@ -543,12 +523,14 @@ const handleDelete = (barang: Barang) => {
                     color={colors.primary}
                   />
                 </View>
+
                 <View style={s.featureCopy}>
                   <Text style={s.featureTitle}>Petualangan lebih siap</Text>
                   <Text style={s.featureSubtitle}>
                     Cek stok dan pilih perlengkapan sebelum berangkat.
                   </Text>
                 </View>
+
                 <Ionicons
                   name="chevron-forward"
                   size={18}
@@ -556,7 +538,6 @@ const handleDelete = (barang: Barang) => {
                 />
               </View>
 
-              {/* Cuaca lokasi camping (data dari External API, dimuat async) */}
               <WeatherCard />
 
               <View style={s.itemsHeading}>
@@ -566,12 +547,16 @@ const handleDelete = (barang: Barang) => {
                       ? "Perlengkapan pilihan"
                       : selectedCategory}
                   </Text>
+
                   <Text style={s.sectionSubtitle}>
                     Temukan gear untuk perjalananmu
                   </Text>
                 </View>
+
                 <View style={s.countBadge}>
-                  <Text style={s.countText}>{filteredBarang.length} item</Text>
+                  <Text style={s.countText}>
+                    {filteredBarang.length} item
+                  </Text>
                 </View>
               </View>
             </View>
@@ -594,7 +579,11 @@ const handleDelete = (barang: Barang) => {
                   color={colors.primary}
                 />
               </View>
-              <Text style={s.emptyTitle}>Perlengkapan belum ditemukan</Text>
+
+              <Text style={s.emptyTitle}>
+                Perlengkapan belum ditemukan
+              </Text>
+
               <Text style={s.emptyText}>
                 Coba kata kunci atau kategori yang berbeda.
               </Text>
@@ -603,6 +592,7 @@ const handleDelete = (barang: Barang) => {
         }
         ListFooterComponent={<View style={{ height: 34 }} />}
       />
+
       {isAdmin && (
         <Pressable
           onPress={() => router.push("/barang/tambah")}
@@ -646,7 +636,12 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     gap: 10,
   },
-  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 },
+  brandLockup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    flexShrink: 1,
+  },
   brandIcon: {
     width: 44,
     height: 44,
@@ -676,7 +671,11 @@ const s = StyleSheet.create({
     letterSpacing: 1.4,
     marginTop: 1,
   },
-  topActions: { flexDirection: "row", gap: 7, flexShrink: 0 },
+  topActions: {
+    flexDirection: "row",
+    gap: 7,
+    flexShrink: 0,
+  },
   topActionsStacked: {
     flexDirection: "row",
     alignItems: "center",
@@ -705,27 +704,15 @@ const s = StyleSheet.create({
   topActionPressed: {
     opacity: 0.72,
   },
-  notifBadge: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.danger,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
+  pageContent: {
+    width: "100%",
+    maxWidth: 1440,
+    alignSelf: "center",
   },
-  notifBadgeText: {
-    color: colors.white,
-    fontSize: 9,
-    fontWeight: "900",
+  intro: {
+    paddingTop: 24,
+    paddingBottom: 17,
   },
-  pageContent: { width: "100%", maxWidth: 1440, alignSelf: "center" },
-  intro: { paddingTop: 24, paddingBottom: 17 },
   eyebrow: {
     color: colors.success,
     fontSize: 10,
@@ -733,7 +720,11 @@ const s = StyleSheet.create({
     letterSpacing: 1.7,
     marginBottom: 7,
   },
-  greeting: { color: colors.text, fontWeight: "900", letterSpacing: -0.5 },
+  greeting: {
+    color: colors.text,
+    fontWeight: "900",
+    letterSpacing: -0.5,
+  },
   introCopy: {
     color: colors.textSecondary,
     fontSize: 13,
@@ -752,7 +743,10 @@ const s = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(12, 48, 30, 0.70)",
   },
-  heroContent: { paddingVertical: 20, alignItems: "flex-start" },
+  heroContent: {
+    paddingVertical: 20,
+    alignItems: "flex-start",
+  },
   heroPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -774,7 +768,11 @@ const s = StyleSheet.create({
     marginTop: 12,
     maxWidth: 620,
   },
-  heroSubtitle: { color: "#E0EDE3", marginTop: 6, maxWidth: 420 },
+  heroSubtitle: {
+    color: "#E0EDE3",
+    marginTop: 6,
+    maxWidth: 420,
+  },
   heroButton: {
     marginTop: 15,
     backgroundColor: "#F2F7E9",
@@ -790,7 +788,10 @@ const s = StyleSheet.create({
     fontSize: 12,
     fontWeight: "800",
   },
-  sectionHeading: { marginTop: 27, marginBottom: 12 },
+  sectionHeading: {
+    marginTop: 27,
+    marginBottom: 12,
+  },
   sectionTitle: {
     fontSize: 19,
     fontWeight: "900",
@@ -820,7 +821,11 @@ const s = StyleSheet.create({
     color: colors.text,
     paddingVertical: 0,
   },
-  categoryRow: { paddingTop: 16, paddingBottom: 3, gap: 10 },
+  categoryRow: {
+    paddingTop: 16,
+    paddingBottom: 3,
+    gap: 10,
+  },
   categoryItem: {
     minWidth: 76,
     alignItems: "center",
@@ -845,13 +850,17 @@ const s = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 7,
   },
-  categoryIconActive: { backgroundColor: "rgba(255,255,255,0.18)" },
+  categoryIconActive: {
+    backgroundColor: "rgba(255,255,255,0.18)",
+  },
   categoryText: {
     fontSize: 11,
     color: colors.textSecondary,
     fontWeight: "700",
   },
-  categoryTextActive: { color: colors.white },
+  categoryTextActive: {
+    color: colors.white,
+  },
   featureStrip: {
     marginTop: 18,
     padding: 14,
@@ -872,7 +881,11 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   featureCopy: { flex: 1 },
-  featureTitle: { color: colors.text, fontWeight: "800", fontSize: 13 },
+  featureTitle: {
+    color: colors.text,
+    fontWeight: "800",
+    fontSize: 13,
+  },
   featureSubtitle: {
     color: colors.textSecondary,
     fontSize: 11,
@@ -892,7 +905,11 @@ const s = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.primaryLight,
   },
-  countText: { color: colors.primary, fontWeight: "800", fontSize: 11 },
+  countText: {
+    color: colors.primary,
+    fontWeight: "800",
+    fontSize: 11,
+  },
   emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
